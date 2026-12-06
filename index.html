@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>쌤 웹툰 스튜디오</title>
+<script src="config.js"></script>
+<script>if(window.TOON_SHEET_URL&&!window.claude)document.documentElement.classList.add('locked');</script>
+<style>
+:root{--bg:#fff8ef;--ink:#2b2230;--mut:#7b6f80;--card:#fff;--ac:#ff6b5e;--ac2:#ffb347;--line:#ecdfd0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif;line-height:1.5}
+.wrap{max-width:880px;margin:0 auto;padding:16px 14px 90px}
+h1{font-size:26px;margin:6px 0 2px}
+.sub{color:var(--mut);margin:0 0 14px;font-size:15px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.card h2{font-size:18px;margin:0 0 10px}
+label{display:block;font-size:14px;color:var(--mut);margin:8px 0 3px}
+input[type=text],select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fffdfa;color:var(--ink)}
+textarea{min-height:150px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1;min-width:130px}
+button{font:inherit;font-size:16px;font-weight:700;border:0;border-radius:14px;padding:12px 16px;cursor:pointer;background:#f1e7da;color:var(--ink)}
+button.big{background:var(--ac);color:#fff;font-size:20px;padding:16px;width:100%;margin-top:12px;box-shadow:0 4px 0 #d9473a}
+button.big:disabled{background:#c9bdb2;box-shadow:none;cursor:default}
+button.sm{font-size:14px;padding:7px 11px;border-radius:10px}
+button.pri{background:var(--ac2)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.chip{font-size:13px;font-weight:600;padding:6px 10px;border-radius:999px;background:#fff1de;border:1.5px solid #ffd7a3}
+.mainbox{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.mainbox svg{width:130px;height:130px;background:#ffeedd;border-radius:16px;flex:none}
+.mainbox .f{flex:1;min-width:220px}
+details>summary{cursor:pointer;font-weight:700;font-size:18px;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary::after{content:' ▾';color:var(--mut)}
+.status{margin-top:12px;padding:12px 14px;border-radius:12px;background:#fff1de;font-weight:600;display:none}
+.status.err{background:#ffe3e0;color:#a3261a}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid #ffb347;border-top-color:transparent;border-radius:50%;animation:sp 0.8s linear infinite;vertical-align:-3px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+.strip{background:#fff;border-radius:6px;box-shadow:0 2px 14px rgba(60,40,20,.15);padding:0 0 4px;max-width:800px;margin:0 auto;overflow:hidden}
+.strip svg{display:block;width:100%;height:auto}
+.cut{position:relative;margin-bottom:22px}
+.cut .tools{position:absolute;right:8px;top:8px;display:flex;gap:6px}
+.cut .tools button{opacity:.92}
+.editor{background:#fffaf2;border:2px dashed var(--line);border-radius:14px;margin:8px 10px 0;padding:10px 12px;display:none}
+.editor.open{display:block}
+.editor .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.editor input,.editor select{font-size:14px;padding:7px 9px}
+.editor h4{margin:10px 0 4px;font-size:14px}
+.dl{display:grid;grid-template-columns:90px 1fr;gap:6px;margin-bottom:6px}
+.saved{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.saved .t{flex:1;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.saved .d{color:var(--mut);font-size:12px}
+.modal{position:fixed;inset:0;background:rgba(30,20,30,.75);display:none;align-items:flex-start;justify-content:center;overflow:auto;z-index:9;padding:16px}
+.modal.open{display:flex}
+.modal .in{background:#fff;border-radius:16px;max-width:520px;width:100%;padding:14px}
+.modal img{width:100%;height:auto;display:block;border-radius:8px}
+.chars{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0}
+.cc{border:2px solid var(--line);border-radius:12px;padding:4px 4px 3px;text-align:center;font-size:12px;font-weight:700;cursor:pointer;position:relative;background:#fffdfa;width:76px}
+.cc.on{border-color:var(--ac);background:#fff0ec}
+.cc svg{width:60px;height:60px;background:#ffeedd;border-radius:8px;display:block;margin:0 auto 2px}
+.cc .x{position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;background:#ffd8d3;font-size:13px;line-height:22px;padding:0;color:#a3261a}
+.cc .e{position:absolute;top:-8px;left:-8px;width:22px;height:22px;border-radius:50%;background:#ffe3b8;font-size:12px;line-height:22px;padding:0}
+.cc input.cn{width:100%;font-size:12px;padding:3px 4px;border-radius:7px;text-align:center;font-weight:700;margin-top:2px;border-color:var(--ac)}
+.cc.add{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:92px;color:var(--ac);font-size:13px;border-style:dashed}
+.cc.add b{font-size:26px;line-height:1}
+.sws{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0}
+.sw{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);padding:0}
+.sw.on{box-shadow:0 0 0 3px var(--ac)}
+.cf{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.cf .w{grid-column:1/3}
+.locked #lockWrap{display:flex}
+#lockWrap{position:fixed;inset:0;background:var(--bg);z-index:50;display:none;align-items:center;justify-content:center;padding:20px}
+#lockWrap .box{background:#fff;border:2px solid var(--line);border-radius:22px;padding:28px 24px;width:100%;max-width:340px;text-align:center}
+#lockWrap .bigi{font-size:48px}
+#lockWrap h2{margin:6px 0 4px;font-size:22px}
+#lockWrap input{text-align:center;font-size:22px;letter-spacing:4px;margin:12px 0 6px}
+#lockMsg{color:#a3261a;font-size:14px;min-height:22px;margin-bottom:4px}
+#pmodal textarea{font-size:13px}
+.tabs{display:flex;gap:8px;margin:0 0 14px}
+.tabs button{flex:1;padding:12px 8px;font-size:16px;background:#f1e7da}
+.tabs button.on{background:var(--ac);color:#fff;box-shadow:0 3px 0 #d9473a}
+.fc{display:flex;gap:12px;padding:10px;border:2px solid var(--line);border-radius:14px;margin-bottom:10px;background:#fffdfa;align-items:center}
+.fc .cv{width:150px;flex:none;border-radius:8px;overflow:hidden;line-height:0;background:#ffeedd}
+.fc .cv svg{width:100%;height:auto}
+.fc .m{flex:1;min-width:0}
+.fc .t{font-weight:800;font-size:17px}
+.fc .a{color:var(--mut);font-size:13px}
+.tb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.tb input{width:auto}
+.note{font-size:13px;color:var(--mut)}
+@media(max-width:520px){.editor .g{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="lockWrap"><form class="box" id="lockForm"><div class="bigi">🔒</div><h2>쌤 웹툰 스튜디오</h2><div class="note">함께 쓰는 선생님 암호를 넣어 주세요</div><input type="password" id="pwIn" autocomplete="current-password"><div id="lockMsg"></div><button class="big" type="submit" style="margin-top:4px">열기</button></form></div>
+
+<div class="modal" id="pmodal"><div class="in" style="max-width:600px">
+  <h2 style="margin:0 0 6px;font-size:18px">🤖 AI에게 물어보고 답 붙여넣기</h2>
+  <div class="note" style="margin-bottom:8px">① 아래 글을 복사해서 ChatGPT·Claude·Gemini 중 편한 곳에 붙여넣고 보내세요.<br>② AI가 준 답(중괄호 { } 로 된 글)을 통째로 복사해서 아래 칸에 붙여넣으세요.</div>
+  <textarea id="pPrompt" readonly style="min-height:90px"></textarea>
+  <div class="row" style="margin:8px 0"><button class="pri" id="pCopy">📋 복사하기</button>
+    <a class="chip" href="https://chatgpt.com/" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;color:inherit;padding:12px">ChatGPT 열기</a>
+    <a class="chip" href="https://claude.ai/new" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;color:inherit;padding:12px">Claude 열기</a>
+    <a class="chip" href="https://gemini.google.com/app" target="_blank" rel="noopener" style="text-align:center;text-decoration:none;color:inherit;padding:12px">Gemini 열기</a></div>
+  <textarea id="pAns" style="min-height:110px" placeholder="여기에 AI의 답을 붙여넣으세요"></textarea>
+  <div class="note" id="pMsg" style="color:#a3261a;min-height:18px"></div>
+  <div style="display:flex;gap:8px;margin-top:6px"><button class="pri" id="pOk" style="flex:1">🎨 그림으로 만들기</button><button id="pCancel">취소</button></div>
+</div></div>
+
+<div class="wrap">
+  <h1>✏️ 쌤 웹툰 스튜디오 <button class="sm" id="lockBtn" hidden style="float:right">🔒 잠그기</button></h1>
+  <p class="sub">학교에서 있었던 일을 편하게 이야기하면, Claude가 컷을 나누고 그림을 그려 웹툰으로 만들어 줘요.</p>
+
+  <div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px">
+    <b>✍️ 작성자명</b><input type="text" id="author" maxlength="10" placeholder="웹툰에 표시될 내 이름 (예: 김민지)" style="flex:1;min-width:180px">
+  </div>
+  <div class="tabs"><button id="tabMake" class="on">✏️ 만들기</button><button id="tabFeed">🌐 함께 보는 웹툰 <span id="feedN"></span></button></div>
+
+  <div id="viewMake">
+  <div class="card">
+    <details id="mainDet">
+      <summary>① 주인공 꾸미기 <span class="note" id="mainSum"></span></summary>
+      <div class="mainbox" style="margin-top:12px">
+        <svg id="mainPrev" viewBox="-110 -92 220 220"></svg>
+        <div class="f">
+          <label>이름 (쌤 앞에 붙는 이름)</label>
+          <input type="text" id="mName" maxlength="6" value="지은">
+          <div class="row">
+            <div><label>머리 모양</label><select id="mHair"></select></div>
+            <div><label>옷</label><select id="mOut"></select></div>
+          </div>
+          <label>옷 색</label><div class="sws" id="mOC"></div>
+          <label>머리색</label><div class="sws" id="mHC"></div>
+          <label>피부색</label><div class="sws" id="mSC"></div>
+          <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" id="mGlass"> 안경 쓰기</label>
+          <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" id="mBangs"> 앞머리 있음</label>
+          <label>가르마</label><select id="mPart"><option value="none">없음</option><option value="center">가운데 가르마</option><option value="side">옆 가르마</option></select>
+          <label>말로 설명하면 Claude가 그려 줘요</label>
+          <textarea id="mDesc" style="min-height:60px;font-size:15px" placeholder="예) 밝은 갈색 단발 웨이브, 동그란 안경, 베이지 재킷, 피부는 하얀 편"></textarea>
+          <button class="sm pri" id="mAsk" style="margin-top:6px">✨ 설명대로 그리기</button> <span class="note" id="mMsg"></span>
+          <div class="note">40살 여자 교사 · 이미 만든 웹툰의 모습은 바뀌지 않아요.</div>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <div class="card">
+    <h2>② 이야기 들려주기</h2>
+    <textarea id="story" placeholder="예) 오늘 3교시에 수업하는데 학생이 &quot;쌤 머리에 분필 가루 묻었어요&quot; 해서 봤더니 하루 종일 그러고 다녔더라고요…"></textarea>
+    <div class="note">말하듯이 써도 돼요. 폰·태블릿 키보드의 마이크 🎤로 말해도 좋아요.</div>
+    <div class="chips" id="ex"></div>
+    <div id="charBox" style="display:none"><label>👥 등장인물 — 눌러서 고르면 이번 이야기에 꼭 나와요. 고르면 '이번 호칭'을 그때그때 적을 수 있어요 (✏️로 꾸미기)</label><div class="chars" id="charLib"></div></div>
+    <div class="row">
+      <div><label>컷 수</label><select id="nCuts"><option>4</option><option selected>6</option><option>8</option><option>10</option><option>12</option></select></div>
+      <div><label>분위기</label><select id="tone"><option>웃기게 (코믹)</option><option>따뜻하게</option><option>감동적으로</option><option>현실 공감 (웃프게)</option></select></div>
+    </div>
+    <label id="keepRow" style="display:none;align-items:center;gap:8px;color:var(--ink);font-size:15px"><input type="checkbox" id="keepCast"> 지난 화 등장인물 그대로 쓰기 (다음 화로 이어서)</label>
+    <button class="big" id="go">🎨 웹툰 만들기</button>
+    <div class="status" id="status"></div>
+  </div>
+
+  <div id="result" style="display:none">
+    <div class="tb"><b>제목</b><input type="text" id="tTitle" maxlength="30" style="flex:1;min-width:160px"><b>제</b><input type="number" id="tEp" min="1" max="999" style="width:70px"><b>화</b></div>
+    <div class="bar">
+      <button class="pri" id="bPub">🌐 함께 보는 곳에 올리기</button>
+      <button class="pri" id="bSave">💾 내 보관함에 저장</button>
+      <button class="pri" id="bPng">🖼️ 그림 파일로 저장</button>
+    </div>
+    <div class="status" id="pubStatus"></div>
+    <div class="strip" id="strip"></div>
+    <div class="card" style="margin-top:16px">
+      <h2>고치고 싶은 점이 있나요?</h2>
+      <textarea id="fix" style="min-height:70px" placeholder="예) 3번 컷에서 더 화난 표정으로, 마지막에 교장쌤이 웃으며 나오게 해줘"></textarea>
+      <button class="big" id="bFix" style="font-size:17px;padding:12px">✨ 이렇게 고쳐서 다시 그리기</button>
+      <div class="note" style="margin-top:8px">말풍선 글자·표정·배경은 각 컷의 「✏️」 버튼으로 직접 고칠 수도 있어요.</div>
+    </div>
+  </div>
+
+  <div class="card" id="libCard" style="display:none">
+    <h2>📚 내 보관함</h2>
+    <div id="lib"></div>
+  </div>
+  </div>
+
+  <div id="viewFeed" style="display:none">
+    <div id="feedNote" class="note" style="margin-bottom:10px"></div>
+    <div id="feedList"></div>
+    <div id="viewer" style="display:none">
+      <div class="bar" id="vbar"></div>
+      <div class="strip" id="vstrip"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="cmodal"><div class="in" style="max-width:560px">
+  <h2 style="margin:0 0 10px;font-size:19px">🧑‍🎨 인물 꾸미기</h2>
+  <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start">
+    <svg id="cPrev" viewBox="-100 -85 200 200" style="width:140px;height:140px;background:#ffeedd;border-radius:14px;flex:none"></svg>
+    <div style="flex:1;min-width:220px">
+      <label style="margin-top:0">말로 설명하면 Claude가 그려 줘요</label>
+      <textarea id="cDesc" style="min-height:64px;font-size:15px" placeholder="예) 30대 남자 체육쌤, 짧은 머리, 늘 트레이닝복, 덩치가 큼"></textarea>
+      <button class="sm pri" id="cAsk" style="margin-top:6px">✨ 설명대로 그리기</button>
+      <div class="note" id="cMsg"></div>
+    </div>
+  </div>
+  <div class="cf" id="cFields" style="margin-top:10px"></div>
+  <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+    <button class="pri" id="cSave" style="flex:1">저장</button>
+    <button id="cCancel">닫기</button>
+    <button id="cDel" style="background:#ffd8d3">삭제</button>
+  </div>
+</div></div>
+
+<div class="modal" id="modal"><div class="in">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b>그림을 길게 눌러 저장하세요</b><button class="sm" id="mClose">닫기</button></div>
+  <img id="mImg" alt="웹툰">
+</div></div>
+
+<script>
+'use strict';
+const SHEET_URL=(typeof window.TOON_SHEET_URL==='string')?window.TOON_SHEET_URL:'';
+const LOCKED_MODE=!!SHEET_URL&&!window.claude;
+/* ====================== 기본 상수 ====================== */
+const OL='#2b2230';
+const FONT="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const okCol=(c,d)=>/^#[0-9a-fA-F]{6}$/.test(c||'')?c:d;
+const BGS={classroom:'교실',hallway:'복도',staffroom:'교무실',playground:'운동장',gym:'체육관',cafeteria:'급식실',principal:'교장실',meeting:'회의실',library:'도서관',home:'집',street:'길거리',rooftop:'옥상'};
+const EXPRS={normal:'보통',smile:'미소',happy:'기쁨',laugh:'크게 웃음',sad:'슬픔',cry:'눈물',angry:'화남',surprised:'놀람',worried:'걱정',scared:'겁먹음',tired:'지침',embarrassed:'당황·민망',smug:'뿌듯·능청',sleepy:'졸림',blank:'어이없음'};
+const FXS=['sweat','anger','gloom','sparkle','tear','blush','zzz','hearts','question','exclaim'];
+const SHOTS={wide:'멀리',medium:'보통',close:'확대'};
+const TIMES={day:'낮',evening:'저녁',night:'밤'};
+const MOODS={none:'없음',speed:'집중선',shock:'충격',gloom:'우울',sparkle:'반짝'};
+const HAIRS={bob:'단발',wave:'웨이브 긴 머리',long:'긴 생머리',bun:'올림머리',ponytail:'묶음머리',short:'짧은 머리',bald:'대머리'};
+const OUTFITS=['cardigan','blazer','suit','uniform','casual','jersey'];
+const KINDS={say:'말',think:'생각',shout:'외침',whisper:'속삭임',voice:'화면 밖 목소리'};
+const CARDI={'#d98a8a':'살구 핑크','#7fa8c9':'하늘색','#9bb88a':'연두','#b79ad1':'연보라','#e0b062':'머스터드','#8a8f99':'회색'};
+
+/* ====================== 색 유틸 ====================== */
+function shade(h,k){const n=parseInt(h.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;r=Math.round(r*k);g=Math.round(g*k);b=Math.round(b*k);return '#'+[r,g,b].map(v=>Math.max(0,Math.min(255,v)).toString(16).padStart(2,'0')).join('')}
+
+/* ====================== 캐릭터 그리기 ====================== */
+const SK={f:'#fde3d3',m:'#f5d4b8',c:'#ffe6d6'};
+function normChar(c,fallbackId){
+  c=c||{};
+  const g=c.gender==='m'?'m':'f';
+  const age=['child','teen','adult','senior'].includes(c.age)?c.age:'adult';
+  const role=String(c.role||'').toLowerCase();
+  let outfit=OUTFITS.includes(c.outfit)?c.outfit:((age==='child'||age==='teen')?'uniform':(role==='teacher'?'cardigan':(role==='principal'?'suit':'casual')));
+  let hair=HAIRS[c.hair]?c.hair:(g==='m'?'short':'bob');
+  const defHair=age==='senior'?'#bdbdc6':'#3b2a24';
+  return {id:String(c.id||fallbackId).slice(0,20),name:String(c.name||'').slice(0,10),gender:g,age,role,hair,
+    hairColor:okCol(c.hairColor,defHair),outfit,outfitColor:okCol(c.outfitColor,outfit==='uniform'?'#2f3b66':(g==='m'?'#4a5a78':'#d98a8a')),
+    glasses:!!c.glasses,part:['center','side'].includes(c.part)?c.part:'none',bangs:!(c.bangs===false||c.bangs===0||c.bangs==='0'||c.bangs==='false'),skin:okCol(c.skin,age==='child'?SK.c:SK[g])};
+}
+function hairBack(c){
+  const hc=c.hairColor,S=`fill="${hc}" stroke="${OL}" stroke-width="3" stroke-linejoin="round"`;
+  switch(c.hair){
+    case 'long':return `<path ${S} d="M-62 -10 C-70 -60 -35 -76 0 -76 C35 -76 70 -60 62 -10 L78 110 Q0 130 -78 110 Z"/>`;
+    case 'wave':return `<path ${S} d="M-62 -10 C-70 -60 -35 -76 0 -76 C35 -76 70 -60 62 -10 C72 20 58 40 70 62 C82 84 66 104 84 128 L-84 128 C-66 104 -82 84 -70 62 C-58 40 -72 20 -62 -10Z"/>`;
+    case 'bob':return `<path ${S} d="M-62 -10 C-70 -60 -35 -76 0 -76 C35 -76 70 -60 62 -10 L68 58 Q0 82 -68 58 Z"/>`;
+    case 'bun':return `<circle ${S} cx="0" cy="-86" r="24"/><ellipse ${S} cx="0" cy="-8" rx="57" ry="62"/>`;
+    case 'ponytail':return `<path ${S} d="M40 -56 C100 -64 116 4 92 70 C84 24 72 4 50 -8Z"/><ellipse ${S} cx="0" cy="-8" rx="57" ry="62"/>`;
+    case 'short':return `<ellipse ${S} cx="0" cy="-8" rx="57" ry="62"/>`;
+    default:return '';
+  }
+}
+function sideLocks(c){
+  if(c.hair!=='wave'&&c.hair!=='long')return '';
+  const S=`fill="${c.hairColor}" stroke="${OL}" stroke-width="3" stroke-linejoin="round"`;
+  const d=c.hair==='wave'
+    ?'M50 -14 C70 6 60 28 72 50 C84 72 70 94 86 124 C98 104 94 78 86 58 C76 36 84 12 60 -26Z'
+    :'M50 -14 C68 10 70 40 74 70 C78 96 80 112 82 124 C92 100 92 70 88 46 C84 20 78 0 60 -26Z';
+  return `<path ${S} d="${d}"/><path ${S} transform="scale(-1 1)" d="${d}"/>`;
+}
+function hairFront(c){
+  if(c.hair==='bald')return '';
+  const hc=c.hairColor,S=`fill="${hc}" stroke="${OL}" stroke-width="3" stroke-linejoin="round"`;
+  const part=c.part||'none';
+  if(part==='center')return `<path ${S} d="M-58 -2 C-68 -54 -34 -77 0 -77 C34 -77 68 -54 58 -2 C52 -26 34 -44 4 -56 L0 -58 L-4 -56 C-34 -44 -52 -26 -58 -2Z"/><path d="M0 -77 L0 -58" stroke="${OL}" stroke-width="2.5" stroke-linecap="round"/>`;
+  if(part==='side')return `<path ${S} d="M-58 -2 C-68 -54 -34 -77 2 -77 C40 -77 68 -54 58 -2 C54 -22 40 -38 14 -50 C0 -56 -10 -58 -16 -59 C-30 -50 -48 -30 -58 -2Z"/><path d="M-16 -59 L-9 -76" stroke="${OL}" stroke-width="2.5" stroke-linecap="round"/>`;
+  if(!c.bangs)return `<path ${S} d="M-58 -2 C-68 -54 -34 -77 2 -77 C40 -77 68 -54 58 -2 C54 -30 38 -52 6 -54 C-30 -52 -52 -32 -58 -2Z"/>`;
+  if(c.gender==='m'||c.hair==='short')return `<path ${S} d="M-56 -4 C-62 -54 -32 -72 0 -72 C32 -72 62 -54 56 -4 C50 -28 32 -40 4 -36 C-26 -40 -48 -28 -56 -4Z"/>`;
+  return `<path ${S} d="M-58 6 C-66 -52 -34 -76 2 -76 C40 -76 66 -52 58 6 C54 -14 46 -26 34 -34 C22 -14 -6 -30 -30 -24 C-44 -20 -52 -8 -58 6Z"/>`;
+}
+function body(c){
+  const sk=c.skin,oc=c.outfitColor,dk=shade(oc,.78),S=`stroke="${OL}" stroke-width="3" stroke-linejoin="round"`;
+  const T='M-100 440 L-100 138 Q-100 98 -58 90 L58 90 Q100 98 100 138 L100 440Z';
+  const sc=(c.age==='child'||c.age==='teen')?'scale(.9 1)':'';
+  let s=`<g transform="${sc}">`;
+  const neckV=(d)=>`<path d="${d}" fill="${sk}" stroke="${OL}" stroke-width="2.5"/>`;
+  switch(c.outfit){
+    case 'cardigan':
+      s+=`<path d="${T}" fill="${oc}" ${S}/><path d="M-42 90 L-13 440 L13 440 L42 90Z" fill="#fffaf0" ${S}/>`+neckV('M-24 90 Q0 126 24 90Z')+`<path d="M-13 440 L-42 90 M13 440 L42 90" stroke="${dk}" stroke-width="3" fill="none"/>`;break;
+    case 'blazer':case 'suit':case 'uniform':{
+      const jc=c.outfit==='uniform'?oc:oc;
+      s+=`<path d="${T}" fill="${jc}" ${S}/><path d="M-36 90 L0 190 L36 90Z" fill="#fff" ${S}/>`+neckV('M-22 90 L0 128 L22 90Z');
+      s+=`<path d="M-36 90 L-58 168 L-22 182 L0 150Z" fill="${dk}" ${S}/><path d="M36 90 L58 168 L22 182 L0 150Z" fill="${dk}" ${S}/>`;
+      if(c.gender==='m'||c.outfit==='suit'&&c.gender==='m')s+=`<path d="M-8 128 L8 128 L12 214 L0 232 L-12 214Z" fill="${c.outfit==='uniform'?'#b83a3a':'#b83a3a'}" ${S}/>`;
+      else if(c.outfit==='uniform')s+=`<path d="M0 128 L-26 116 L-30 146 Z M0 128 L26 116 L30 146Z" fill="#c74a5a" ${S}/><circle cx="0" cy="128" r="6" fill="#a73646" ${S}/>`;
+      break;}
+    case 'jersey':
+      s+=`<path d="${T}" fill="${oc}" ${S}/><path d="M-96 120 L-84 440 M96 120 L84 440" stroke="#fff" stroke-width="9" fill="none"/><path d="M0 100 L0 440" stroke="${dk}" stroke-width="4"/>`+neckV('M-22 90 Q0 112 22 90Z')+`<path d="M-30 90 L-26 118 L0 128 L26 118 L30 90 Q0 104 -30 90Z" fill="${dk}" ${S}/>`;break;
+    default:
+      s+=`<path d="${T}" fill="${oc}" ${S}/>`+neckV('M-30 90 Q0 130 30 90Z');
+  }
+  if(c.role==='teacher'){
+    s+=`<path d="M-24 92 L0 200 L24 92" fill="none" stroke="#e0556b" stroke-width="5" stroke-linejoin="round"/><rect x="-17" y="198" width="34" height="44" rx="5" fill="#fff" ${S}/><rect x="-10" y="206" width="20" height="10" rx="2" fill="#bcd7ee"/><path d="M-10 224 H10 M-10 232 H4" stroke="#999" stroke-width="2.5"/>`;
+  }
+  return s+'</g>';
+}
+function eyeSvg(type,ex,sk,c,iris){
+  const s=ex<0?1:-1; // inner direction
+  const ey=6;
+  const lash=(c.gender==='f'&&c.age!=='child')?`<path d="M${ex-s*11} ${ey-6} l${-s*6} -4" stroke="${OL}" stroke-width="3" stroke-linecap="round"/>`:'';
+  const open=(ry,ir,dx)=>`<ellipse cx="${ex}" cy="${ey}" rx="11" ry="${ry}" fill="#fff" stroke="${OL}" stroke-width="2.5"/><ellipse cx="${ex+dx}" cy="${ey+1}" rx="${ir[0]}" ry="${ir[1]}" fill="${iris}"/><ellipse cx="${ex+dx}" cy="${ey+1}" rx="${ir[0]*.55}" ry="${ir[1]*.6}" fill="${OL}"/><circle cx="${ex+dx-2.5}" cy="${ey-3}" r="2.8" fill="#fff"/>`;
+  const lid=`<path d="M${ex-13} ${ey-3} Q${ex} ${ey-18} ${ex+13} ${ey-3}" stroke="${OL}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  switch(type){
+    case 'arc':return `<path d="M${ex-10} ${ey+5} Q${ex} ${ey-9} ${ex+10} ${ey+5}" stroke="${OL}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
+    case 'closed':return `<path d="M${ex-10} ${ey} Q${ex} ${ey+8} ${ex+10} ${ey}" stroke="${OL}" stroke-width="4" fill="none" stroke-linecap="round"/>`+lash;
+    case 'dot':return `<circle cx="${ex}" cy="${ey+2}" r="3.8" fill="${OL}"/>`;
+    case 'wide':return open(15,[5,5.5],0)+`<path d="M${ex-12} ${ey-8} Q${ex} ${ey-20} ${ex+12} ${ey-8}" stroke="${OL}" stroke-width="2.5" fill="none"/>`;
+    case 'sad':return open(13,[8,11],0)+`<circle cx="${ex+3}" cy="${ey+4}" r="1.8" fill="#fff"/>`+lid;
+    case 'side':return open(13,[7.5,10],4)+lid;
+    case 'half':return open(13,[7.5,10],0)+`<path d="M${ex-13} ${ey-17} L${ex+13} ${ey-17} L${ex+13} ${ey-1} L${ex-13} ${ey-1}Z" fill="${sk}"/><path d="M${ex-13} ${ey-1} L${ex+13} ${ey-1}" stroke="${OL}" stroke-width="4" stroke-linecap="round"/><path d="M${ex-9} ${ey+17} Q${ex} ${ey+21} ${ex+9} ${ey+17}" stroke="#c98f8f" stroke-width="2" fill="none"/>`;
+    case 'angry':{const o=ex-s*13,i=ex+s*13;return open(13,[7.5,10],0)+`<path d="M${o} ${ey-17} L${i} ${ey-17} L${i} ${ey+3} L${o} ${ey-8}Z" fill="${sk}"/><path d="M${o} ${ey-8} L${i} ${ey+3}" stroke="${OL}" stroke-width="4" stroke-linecap="round"/>`;}
+    default:return open(13,[7.5,10],0)+lid+lash;
+  }
+}
+const EYET={normal:'open',smile:'open',happy:'arc',laugh:'arc',sad:'sad',cry:'closed',angry:'angry',surprised:'wide',worried:'sad',scared:'wide',tired:'half',embarrassed:'side',smug:'half',sleepy:'closed',blank:'dot'};
+const BROW={ // 왼쪽 눈썹 [x1,y1,cx,cy,x2,y2]
+  n:[-32,-17,-22,-23,-12,-18], up:[-32,-14,-22,-19,-11,-27], dn:[-32,-27,-22,-23,-10,-13], hi:[-32,-28,-22,-37,-12,-28], flat:[-32,-18,-22,-19,-12,-18]};
+const BROWT={normal:'n',smile:'n',happy:'n',laugh:'n',sad:'up',cry:'up',angry:'dn',surprised:'hi',worried:'up',scared:'up',tired:'flat',embarrassed:'up',smug:'flat',sleepy:'n',blank:'flat'};
+function mouthSvg(e){
+  const st=`stroke="${OL}" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
+  const dark='#8b2d3c';
+  switch(e){
+    case 'smile':return `<path d="M-12 30 Q0 43 12 30" ${st}/>`;
+    case 'happy':return `<path d="M-13 28 Q0 54 13 28Z" fill="${dark}" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><path d="M-6 42 Q0 37 6 42" fill="#f08a8a"/>`;
+    case 'laugh':return `<path d="M-19 25 Q0 66 19 25Z" fill="${dark}" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><path d="M-17 27 Q0 33 17 27 L16 31 Q0 37 -16 31Z" fill="#fff"/><path d="M-8 49 Q0 41 8 49" fill="#f08a8a"/>`;
+    case 'sad':return `<path d="M-9 40 Q0 31 9 40" ${st}/>`;
+    case 'cry':return `<path d="M-13 45 Q0 27 13 45 Q0 39 -13 45Z" fill="${dark}" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/>`;
+    case 'angry':return `<path d="M-12 36 L12 36 L10 45 L-10 45Z" fill="#fff" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/><path d="M-4 36 V45 M4 36 V45" stroke="${OL}" stroke-width="2"/>`;
+    case 'surprised':return `<ellipse cx="0" cy="40" rx="7" ry="10" fill="${dark}" stroke="${OL}" stroke-width="3"/>`;
+    case 'worried':case 'embarrassed':return `<path d="M-10 38 Q-5 33 0 38 Q5 43 10 38" ${st}/>`;
+    case 'tired':return `<path d="M-8 38 Q0 36 8 38" ${st}/>`;
+    case 'smug':return `<path d="M-10 35 Q4 40 13 28" ${st}/>`;
+    case 'sleepy':return `<ellipse cx="0" cy="38" rx="4.5" ry="5.5" fill="#d86e7a" stroke="${OL}" stroke-width="2.5"/>`;
+    case 'blank':return `<path d="M-8 38 L8 38" ${st}/>`;
+    case 'scared':return `<path d="M-11 38 L-6 33 L0 38 L6 33 L11 38 Q0 54 -11 38Z" fill="${dark}" stroke="${OL}" stroke-width="3" stroke-linejoin="round"/>`;
+    default:return `<path d="M-8 35 Q0 38 8 35" ${st}/>`;
+  }
+}
+function charSvg(c,expr,withBody=true){
+  const sk=c.skin,hc=c.hairColor,iris=c.age==='child'?'#5a3d2e':'#4a2f2a';
+  let o='';
+  o+=hairBack(c);
+  o+=`<path d="M-17 38 L-17 98 Q0 110 17 98 L17 38Z" fill="${sk}" stroke="${OL}" stroke-width="3"/>`;
+  if(withBody)o+=body(c);
+  o+=sideLocks(c);
+  o+=`<ellipse cx="-50" cy="6" rx="7" ry="11" fill="${sk}" stroke="${OL}" stroke-width="2.5"/><ellipse cx="50" cy="6" rx="7" ry="11" fill="${sk}" stroke="${OL}" stroke-width="2.5"/>`;
+  o+=`<path d="M-50 -10 C-50 -47 -28 -58 0 -58 C28 -58 50 -47 50 -10 C50 20 32 50 8 59 Q0 62 -8 59 C-32 50 -50 20 -50 -10Z" fill="${sk}" stroke="${OL}" stroke-width="3"/>`;
+  // 얼굴
+  if(c.age==='senior'){
+    o+=`<path d="M-17 22 Q-21 29 -17 36 M17 22 Q21 29 17 36" stroke="#b98a7a" stroke-width="2" fill="none" opacity=".55" stroke-linecap="round"/>`;
+    if(c.age==='senior')o+=`<path d="M-24 -28 Q0 -34 24 -28 M-20 -22 Q0 -27 20 -22" stroke="#b98a7a" stroke-width="2" fill="none" opacity=".5"/>`;
+  }
+  o+=`<path d="M-2 19 Q1 23 4 20" stroke="#b9806c" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  if(['smile','happy','laugh','embarrassed','smug'].includes(expr)||(c.gender==='f'&&c.age==='adult'&&expr==='normal'))o+=`<ellipse cx="-34" cy="24" rx="10" ry="6" fill="#ff8a8a" opacity=".38"/><ellipse cx="34" cy="24" rx="10" ry="6" fill="#ff8a8a" opacity=".38"/>`;
+  const et=EYET[expr]||'open';
+  o+=eyeSvg(et,-22,sk,c,iris)+eyeSvg(et,22,sk,c,iris);
+  // 눈썹
+  const bt=BROW[BROWT[expr]||'n'],bs=`stroke="${shade(hc,.8)}" stroke-width="4.6" fill="none" stroke-linecap="round"`;
+  let lb=bt,rb=[-bt[0],bt[1],-bt[2],bt[3],-bt[4],bt[5]];
+  if(expr==='smug')rb=[12,-24,22,-30,32,-22];
+  o+=`<path d="M${lb[0]} ${lb[1]} Q${lb[2]} ${lb[3]} ${lb[4]} ${lb[5]}" ${bs}/><path d="M${rb[0]} ${rb[1]} Q${rb[2]} ${rb[3]} ${rb[4]} ${rb[5]}" ${bs}/>`;
+  o+=mouthSvg(expr);
+  if(expr==='cry')o+=`<path d="M-26 14 Q-31 40 -27 62 M26 14 Q31 40 27 62" stroke="#6bb6e8" stroke-width="6" fill="none" stroke-linecap="round" opacity=".85"/>`;
+  if(c.glasses){
+    const gs=`stroke="#3a3a4a" stroke-width="3" fill="rgba(210,235,255,.28)"`;
+    o+=`<rect x="-41" y="-9" width="38" height="31" rx="11" ${gs}/><rect x="3" y="-9" width="38" height="31" rx="11" ${gs}/><path d="M-3 4 Q0 0 3 4 M-41 2 L-52 0 M41 2 L52 0" stroke="#3a3a4a" stroke-width="3" fill="none"/>`;
+  }
+  o+=hairFront(c);
+  return o;
+}
+function fxSvg(list,fs){
+  let o='';
+  const T=(x,y,t,sz,col)=>`<text transform="translate(${x} ${y}) scale(${fs} 1)" font-family="${FONT}" font-size="${sz}" font-weight="900" fill="${col}" stroke="${OL}" stroke-width="3" paint-order="stroke" text-anchor="middle">${t}</text>`;
+  const star=(x,y,r)=>`<path d="M${x} ${y-r} Q${x} ${y} ${x+r} ${y} Q${x} ${y} ${x} ${y+r} Q${x} ${y} ${x-r} ${y} Q${x} ${y} ${x} ${y-r}Z" fill="#ffd84d" stroke="${OL}" stroke-width="2"/>`;
+  list.forEach(f=>{
+    switch(f){
+      case 'sweat':o+=`<path d="M62 -62 Q76 -40 62 -30 Q48 -40 62 -62Z" fill="#bfe6ff" stroke="#3d86b5" stroke-width="3"/>`;break;
+      case 'anger':o+=`<g stroke="#e03a3a" stroke-width="6" fill="none" stroke-linecap="round"><path d="M32 -76 Q44 -74 44 -62"/><path d="M66 -76 Q54 -74 54 -62"/><path d="M32 -42 Q44 -44 44 -56"/><path d="M66 -42 Q54 -44 54 -56"/></g>`;break;
+      case 'gloom':o+=`<g stroke="#4a4a86" stroke-width="5" stroke-linecap="round" opacity=".85">`+[-40,-24,-8,8,24,40].map((x,i)=>`<path d="M${x} -58 L${x} ${-18+(i%2?-8:6)}"/>`).join('')+`</g>`;break;
+      case 'sparkle':o+=star(-78,-40,16)+star(80,-24,13)+star(70,-72,9);break;
+      case 'tear':o+=`<path d="M-26 14 Q-30 38 -26 56 M26 14 Q30 38 26 56" stroke="#6bb6e8" stroke-width="6" fill="none" stroke-linecap="round"/>`;break;
+      case 'blush':o+=`<g stroke="#ff6f7a" stroke-width="3" stroke-linecap="round"><path d="M-44 20 l7 -9 M-36 22 l7 -9 M-28 24 l7 -9 M28 24 l7 -9 M36 22 l7 -9 M44 20 l7 -9"/></g>`;break;
+      case 'zzz':o+=T(70,-52,'Z',34,'#fff')+T(94,-82,'z',26,'#fff');break;
+      case 'hearts':o+=T(72,-48,'♥',34,'#ff6b8a')+T(-76,-70,'♥',24,'#ff9ab0');break;
+      case 'question':o+=T(70,-52,'?',54,'#fff');break;
+      case 'exclaim':o+=T(70,-52,'!',58,'#ffe14d');break;
+    }
+  });
+  return o;
+}
+
+/* ====================== 배경 ====================== */
+const rc=(x,y,w,h,f,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${e}/>`;
+function bgSvg(k,H,uid){
+  const fy=H-235,st=`stroke="${OL}" stroke-width="2.5"`;
+  const win=(x,y,w,h,col='#bfe3ff')=>rc(x,y,w,h,col,st)+`<path d="M${x+w/2} ${y}V${y+h}M${x} ${y+h/2}H${x+w}" ${st} fill="none"/>`;
+  const floor=(c)=>rc(0,fy,800,H-fy,c)+`<path d="M0 ${fy}H800" ${st}/>`;
+  let s='';
+  const cols=['#e57373','#64b5f6','#81c784','#ffb74d','#ba68c8','#4db6ac','#f06292','#fff176'];
+  switch(k){
+    case 'hallway':
+      s+=rc(0,0,800,fy,'#f7efc9')+rc(0,0,800,38,'#e8e8ee');
+      for(let i=0;i<8;i++){s+=rc(i*100,70,100,fy-70,i%2?'#8fb8d6':'#9cc7a8',st)+`<path d="M${i*100+18} 98H${i*100+82}M${i*100+18} 108H${i*100+82}M${i*100+18} 118H${i*100+82}" ${st} fill="none"/><circle cx="${i*100+50}" cy="${fy/2+30}" r="5" fill="#fff" ${st}/>`;}
+      for(let i=0;i<4;i++)s+=rc(60+i*200,12,100,14,'#fffbe0',st);
+      s+=floor('#d3dae3');
+      for(let i=0;i<10;i++)s+=`<path d="M${i*90-30} ${H}L${i*40+200} ${fy}" stroke="#bcc4cf" stroke-width="2"/>`;
+      break;
+    case 'staffroom':
+      s+=rc(0,0,800,fy,'#e6efe9')+win(560,40,200,150);
+      for(let i=1;i<7;i++)s+=`<path d="M560 ${40+i*21}H760" stroke="#9db8cf" stroke-width="3"/>`;
+      s+=rc(40,50,250,130,'#fff',st);
+      [[60,70,'#ffe08a'],[130,70,'#ffb3c1'],[200,70,'#b8e0ff'],[70,120,'#c5f0c0'],[150,125,'#ffe08a'],[220,118,'#ffb3c1']].forEach(a=>s+=rc(a[0],a[1],56,40,a[2],st));
+      s+=floor('#b8bcc6')+rc(0,fy-40,800,46,'#c9a46f',st);
+      [60,300,520].forEach(x=>{s+=rc(x,fy-125,120,80,'#2b3140',st)+rc(x+8,fy-117,104,64,'#7fb2e5')+rc(x+50,fy-45,20,10,'#555');});
+      s+=rc(190,fy-70,60,30,'#fff',st)+rc(680,fy-66,40,26,'#e57373',st);
+      break;
+    case 'playground':
+      s+=`<defs><linearGradient id="${uid}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6cc2f2"/><stop offset="1" stop-color="#d6f0ff"/></linearGradient></defs>`+rc(0,0,800,H,`url(#${uid}sky)`);
+      s+=`<circle cx="690" cy="90" r="42" fill="#ffe27a"/><ellipse cx="180" cy="90" rx="70" ry="24" fill="#fff"/><ellipse cx="230" cy="76" rx="50" ry="24" fill="#fff"/><ellipse cx="520" cy="140" rx="60" ry="20" fill="#fff"/>`;
+      s+=rc(110,fy-175,580,125,'#ebe3d1',st);
+      for(let r2=0;r2<2;r2++)for(let i=0;i<10;i++)s+=rc(130+i*56,fy-160+r2*50,36,30,'#9fd0ee',st);
+      s+=rc(0,fy-52,800,H-fy+52,'#7cc36b')+`<path d="M0 ${fy-52}H800" ${st}/>`+`<path d="M-40 ${fy+30} Q400 ${fy-20} 840 ${fy+30}" stroke="#e08a6a" stroke-width="46" fill="none"/>`+`<path d="M-40 ${fy+30} Q400 ${fy-20} 840 ${fy+30}" stroke="#fff" stroke-width="3" fill="none" stroke-dasharray="14 12"/>`;
+      s+=`<path d="M60 ${fy-52}V${fy-120}H140V${fy-52}" ${st} stroke="#fff" stroke-width="5" fill="none"/>`;
+      break;
+    case 'gym':
+      s+=rc(0,0,800,fy,'#eadcc3')+rc(330,60,150,92,'#fff',st)+rc(380,92,50,34,'none',st)+`<path d="M380 152H430" stroke="#e8602c" stroke-width="6"/><path d="M405 152V210" ${st}/>`;
+      s+=rc(600,40,170,fy-40,'#cda46b',st);
+      for(let i=1;i<8;i++)s+=`<path d="M600 ${40+i*(fy-40)/8}H770" stroke="#8a6a3e" stroke-width="3"/>`;
+      s+=rc(40,50,230,50,'#e8602c',st)+`<text x="155" y="86" text-anchor="middle" font-family="${FONT}" font-size="30" font-weight="900" fill="#fff">파이팅!</text>`;
+      s+=floor('#d9a864')+`<path d="M0 ${fy+60}H800M400 ${fy}V${H}" stroke="#fff" stroke-width="4" opacity=".7"/>`;
+      break;
+    case 'cafeteria':
+      s+=rc(0,0,800,fy,'#fff0d9')+rc(60,40,320,130,'#2f5d50','stroke="#a67c52" stroke-width="9"')+`<text x="220" y="92" text-anchor="middle" font-family="${FONT}" font-size="34" font-weight="900" fill="#fff">오늘의 급식</text><path d="M110 120H330M110 144H290" stroke="#d7eee6" stroke-width="4"/>`;
+      s+=rc(470,fy-100,330,100,'#b7c4cf',st);
+      for(let i=0;i<4;i++)s+=rc(490+i*76,fy-122,64,22,'#e9eef2',st);
+      s+=floor('#e3d3b8');
+      for(let i=0;i<14;i++)s+=rc((i%2)*50+Math.floor(i/2)*100-50+0,fy+ (i%2)*50,50,50,'#d3c1a2');
+      s+=rc(0,fy-34,470,34,'#d9b48a',st);
+      break;
+    case 'principal':
+      s+=rc(0,0,800,fy,'#7a5a46');
+      for(let i=0;i<16;i++)s+=`<path d="M${i*50} 0V${fy}" stroke="#654733" stroke-width="3"/>`;
+      s+=rc(30,36,230,fy-50,'#5b3d2c',st);
+      for(let i=1;i<4;i++){s+=rc(30,36+i*(fy-50)/4,230,6,'#3d281c');for(let j=0;j<9;j++)s+=rc(40+j*24,36+i*(fy-50)/4-46,18+(j%3)*2,46,cols[(i*3+j)%8],'stroke="#2b2230" stroke-width="1.5"');}
+      s+=rc(330,60,150,48,'#d9b44a',st)+`<text x="405" y="94" text-anchor="middle" font-family="${FONT}" font-size="28" font-weight="900" fill="#4a3210">교장실</text>`;
+      s+=win(560,40,190,150,'#a8d0ee')+rc(540,30,34,175,'#8e2b3d',st)+rc(738,30,34,175,'#8e2b3d',st);
+      s+=floor('#6e2a38')+rc(0,fy-55,800,56,'#4a3024',st);
+      break;
+    case 'meeting':
+      s+=rc(0,0,800,fy,'#eef0f5')+rc(190,36,420,200,'#fff',st);
+      [[230,170,50],[310,130,90],[390,150,70],[470,100,120]].forEach(a=>s+=rc(a[0],a[1]+40,50,a[2]*0+(200-a[1]-30)*0+ (a[2]),['#64b5f6','#81c784','#ffb74d','#e57373'][(a[0]/80|0)%4],st));
+      s+=floor('#5f6b7a')+rc(0,fy-30,800,66,'#9b7653',st);
+      [80,240,400,560,720].forEach(x=>s+=`<circle cx="${x}" cy="${fy-52}" r="30" fill="#3a4658" ${st}/>`);
+      break;
+    case 'library':
+      s+=rc(0,0,800,fy,'#f2e6d0');
+      for(let i=0;i<3;i++){s+=rc(0,30+i*(fy-40)/3,800,8,'#8a6a3e',st);for(let j=0;j<24;j++)s+=rc(8+j*33,30+i*(fy-40)/3-52+(j%4)*3,26+(j%3)*3,52-(j%4)*3,cols[(i*5+j*3)%8],'stroke="#2b2230" stroke-width="1.5"');}
+      s+=floor('#bf9a6a')+rc(0,fy-30,800,34,'#a97e4f',st)+`<path d="M640 ${fy-30}V${fy-110}" ${st}/><path d="M610 ${fy-110}Q640 ${fy-150} 670 ${fy-110}Z" fill="#ffd45a" ${st}/>`;
+      break;
+    case 'home':
+      s+=rc(0,0,800,fy,'#fbe8d6');
+      for(let i=0;i<10;i++)for(let j=0;j<4;j++)s+=`<circle cx="${i*86+(j%2)*43}" cy="${j*50+25}" r="4" fill="#f4cfae"/>`;
+      s+=win(560,50,190,140,'#8fb4e0')+rc(540,40,34,160,'#e08a7a',st)+rc(738,40,34,160,'#e08a7a',st);
+      s+=rc(60,60,100,80,'#fff',st)+rc(72,72,76,56,'#bfe0c8')+rc(200,70,70,90,'#fff',st)+rc(210,80,50,70,'#f4c6a8');
+      s+=floor('#c99a6b')+rc(40,fy-100,430,100,'#c7765e',st)+rc(40,fy-130,430,40,'#d98b75',st);
+      s+=`<circle cx="620" cy="${fy-110}" r="60" fill="#ffe9a6" opacity=".5"/>`+rc(615,fy-120,10,120,'#6b4d3a')+`<path d="M590 ${fy-120}L640 ${fy-120}L630 ${fy-165}L600 ${fy-165}Z" fill="#fff3c4" ${st}/>`;
+      break;
+    case 'street':
+      s+=rc(0,0,800,H,'#a9dcf5');
+      [[0,110,150],[130,60,230],[300,140,170],[460,50,260],[600,120,190],[720,70,160]].forEach((b,i)=>{s+=rc(b[0],fy-b[2]-30,b[1]+20,b[2]+30,['#d9d2c4','#c5d0dc','#e6cbb8','#cfd9c8'][i%4],st);for(let j=0;j<4;j++)for(let k=0;k<3;k++)s+=rc(b[0]+10+k*(b[1]/3),fy-b[2]-10+j*46,22,28,'#9fd0ee');});
+      s+=rc(0,fy-30,800,30,'#cfc9bd',st)+rc(0,fy,800,H-fy,'#6d7480');
+      for(let i=0;i<9;i++)s+=rc(i*100+20,fy+90,60,18,'#fff');
+      s+=`<circle cx="720" cy="${fy-90}" r="48" fill="#6fbf6f" ${st}/>`+rc(714,fy-50,12,30,'#7a5a46');
+      break;
+    case 'rooftop':
+      s+=`<defs><linearGradient id="${uid}rs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc8f0"/><stop offset="1" stop-color="#ffd9a8"/></linearGradient></defs>`+rc(0,0,800,H,`url(#${uid}rs)`);
+      for(let i=0;i<12;i++)s+=rc(i*70-10,fy-60-((i*37)%90),56,200,'#8c9ab5');
+      s+=rc(600,fy-170,110,110,'#9aa3ad',st)+rc(590,fy-182,130,16,'#6d7782',st);
+      s+=rc(0,fy-20,800,H-fy+20,'#b8b4ae',st)+`<path d="M0 ${fy-100}H800M0 ${fy-60}H800" stroke="#555" stroke-width="5"/>`;
+      for(let i=0;i<17;i++)s+=`<path d="M${i*50} ${fy-110}V${fy-20}" stroke="#555" stroke-width="5"/>`;
+      break;
+    default: // classroom
+      s+=rc(0,0,800,fy,'#f4ecd8')+rc(60,46,380,170,'#3e6a58','stroke="#a67c52" stroke-width="10"')+`<path d="M100 100Q140 84 190 100T290 100M100 150H250M100 180H330" stroke="#e6f2ec" stroke-width="4" fill="none" stroke-linecap="round"/>`+rc(60,216,380,10,'#a67c52');
+      s+=win(540,44,220,150)+`<circle cx="490" cy="70" r="24" fill="#fff" ${st}/><path d="M490 70V54M490 70L502 76" ${st} fill="none"/>`;
+      s+=floor('#d8b98a');
+      for(let i=0;i<8;i++)s+=`<path d="M${i*110-20} ${H}L${i*110+60} ${fy}" stroke="#c4a374" stroke-width="2"/>`;
+      for(let i=0;i<4;i++)s+=rc(30+i*200,fy-34,150,18,'#c89a62',st)+rc(46+i*200,fy-16,8,40,'#8d6b43')+rc(126+i*200,fy-16,8,40,'#8d6b43');
+  }
+  return s;
+}
+function moodSvg(m,H,cx,cy,uid){
+  let s='';
+  if(m==='speed'||m==='shock'){
+    const N=m==='shock'?44:60;
+    for(let i=0;i<N;i++){
+      const a=i*2*Math.PI/N, w=(m==='shock'?.05:.022);
+      const r1=m==='shock'?150:230,r2=1100;
+      const p=(r,da)=>`${(cx+Math.cos(a+da)*r).toFixed(1)},${(cy+Math.sin(a+da)*r).toFixed(1)}`;
+      s+=`<polygon points="${p(r1,0)} ${p(r2,-w)} ${p(r2,w)}" fill="${m==='shock'?'#fff':'#2b2230'}" opacity="${m==='shock'?.85:.55}"/>`;
+    }
+    if(m==='shock')s=`<rect width="800" height="${H}" fill="#ffe95e" opacity=".55"/>`+s;
+  }else if(m==='gloom'){
+    s+=`<defs><linearGradient id="${uid}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d2a5a" stop-opacity=".7"/><stop offset="1" stop-color="#2d2a5a" stop-opacity=".15"/></linearGradient></defs><rect width="800" height="${H}" fill="url(#${uid}g)"/>`;
+  }else if(m==='sparkle'){
+    for(let i=0;i<14;i++){const x=(i*127)%780+10,y=(i*83)%(H*.7)+20,r=8+(i%3)*5;s+=`<path d="M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}Z" fill="#fff6b0" stroke="#ffcf3d" stroke-width="1.5"/>`;}
+  }
+  return s;
+}
+
+/* ====================== 텍스트·말풍선 ====================== */
+const cw=(ch,fs)=>/[\u0000-ÿ]/.test(ch)?fs*0.56:fs*0.98;
+const tw=(t,fs)=>[...t].reduce((a,c)=>a+cw(c,fs),0);
+function wrap(text,fs,maxW){
+  const lines=[];let cur='',w=0,lastSp=-1;
+  for(const ch of String(text)){
+    if(ch==='\n'){lines.push(cur);cur='';w=0;lastSp=-1;continue;}
+    const c=cw(ch,fs);
+    if(w+c>maxW&&cur){
+      if(lastSp>0&&ch!==' '){lines.push(cur.slice(0,lastSp));cur=cur.slice(lastSp+1);}else{lines.push(cur);cur='';}
+      w=tw(cur,fs);lastSp=-1;
+    }
+    if(ch===' ')lastSp=cur.length;
+    cur+=ch;w+=c;
+  }
+  if(cur)lines.push(cur);
+  return lines.length?lines:[''];
+}
+const textLines=(lines,cx,top,fs,lh,fill,wt=700)=>lines.map((l,i)=>`<text x="${cx}" y="${(top+(i+0.82)*lh).toFixed(1)}" text-anchor="middle" font-family="${FONT}" font-size="${fs}" font-weight="${wt}" fill="${fill}">${esc(l)}</text>`).join('');
+
+function bubbleSvg(d,x,y,w,h,tipX,hasTail){
+  const k=d.kind,cx=x+w/2,by=y+h,ow=`stroke="${OL}" stroke-width="3.2" stroke-linejoin="round"`;
+  const fs=d.fs,lh=d.lh,fill=k==='voice'?'#fff':'#222';
+  let s='';
+  const tx=Math.max(x+26,Math.min(x+w-26,tipX==null?cx:tipX));
+  const tipx=tipX==null?tx:tx+Math.max(-34,Math.min(34,(tipX-tx)*.4));
+  if(k==='shout'){
+    const N=30,rx=w/2,ry=h/2,pts=[];
+    for(let i=0;i<N*2;i++){const a=i*Math.PI/N,kk=i%2?.84:1.0;pts.push(`${(cx+rx*kk*Math.cos(a)).toFixed(1)},${(y+ry+ry*kk*Math.sin(a)).toFixed(1)}`);}
+    s+=`<polygon points="${pts.join(' ')}" fill="#fff2a8" ${ow}/>`;
+  }else if(k==='think'){
+    s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(h/2,34)}" fill="#f6fbff" ${ow}/>`;
+    if(hasTail)s+=`<circle cx="${tx}" cy="${by+13}" r="9" fill="#f6fbff" ${ow}/><circle cx="${tipx}" cy="${by+32}" r="5" fill="#f6fbff" ${ow}/>`;
+  }else if(k==='voice'){
+    s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#3a3550" ${ow}/>`;
+  }else{
+    const dash=k==='whisper'?'stroke-dasharray="7 6"':'';
+    if(hasTail)s+=`<path d="M${tx-14} ${by-2} L${tipx} ${by+38} L${tx+14} ${by-2}Z" fill="#fff" ${ow}/>`;
+    s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(h/2,32)}" fill="#fff" ${ow} ${dash}/>`;
+    if(hasTail)s+=`<rect x="${tx-12}" y="${by-3}" width="24" height="6" fill="#fff"/>`;
+  }
+  s+=textLines(d.lines,cx,y+(h-d.lines.length*lh)/2,fs,lh,fill,k==='shout'?900:700);
+  return s;
+}
+
+/* ====================== 컷 그리기 ====================== */
+function castMap(T){const m={main:T.main};T.cast.forEach(c=>m[c.id]=c);return m;}
+function renderPanel(T,p,pi){
+  const uid='p'+pi,cm=castMap(T);
+  const chars=p.chars.map(c=>({...c,ch:cm[c.id]})).filter(c=>c.ch);
+  const n=chars.length;
+  let sc={wide:.8,medium:1.15,close:1.7}[p.shot]||1.15;
+  if(n===2)sc=Math.min(sc,1.05);if(n===3)sc=Math.min(sc,.78);if(n>=4)sc=.62;
+  const rank={left:0,center:1,right:2};
+  const sorted=[...chars].sort((a,b)=>(rank[a.pos]??1)-(rank[b.pos]??1));
+  const xs=n===1?[p.shot==='close'?400:({left:260,center:400,right:540}[sorted[0].pos]||400)]:n===2?[215,585]:n===3?[140,400,660]:[105,300,500,695];
+  sorted.forEach((c,i)=>c.x=xs[i]);
+  const spk=id=>chars.find(c=>c.id===id);
+  // 위쪽 글자들
+  let y=22,top='';
+  if(p.caption){
+    const fs=26,L=wrap(p.caption,fs,480),w=Math.max(...L.map(l=>tw(l,fs)))+38,h=L.length*34+22;
+    top+=`<rect x="20" y="${y}" width="${w}" height="${h}" fill="#fff6c2" stroke="${OL}" stroke-width="3"/>`+textLines(L,20+w/2,y+11,fs,34,'#3a2f20',700);
+    y+=h+18;
+  }
+  p.dialogues.forEach((d0,i)=>{
+    const k=KINDS[d0.kind]?d0.kind:'say';
+    const sp=spk(d0.who);
+    const kind=(!sp&&k!=='voice'&&k!=='say')?k:(!sp?'voice':k);
+    let fs=kind==='shout'?32:kind==='whisper'?24:28,lh=Math.round(fs*1.32);
+    let text=d0.text;
+    if(kind==='voice'){const nm=(cm[d0.who]&&cm[d0.who].name)||'';text=(nm?`(${nm}) `:'')+text;}
+    const lines=wrap(text,fs,kind==='shout'?330:360);
+    const tW=Math.max(...lines.map(l=>tw(l,fs)));
+    let w=tW+(kind==='shout'?80:46),h=lines.length*lh+(kind==='shout'?60:28);
+    let x=sp?Math.max(18,Math.min(782-w,sp.x-w/2+(sp.x<400?-30:sp.x>400?30:0))):(800-w)/2;
+    if(i>0&&Math.abs(x-p._lastX)<2&&n>1)x+= (sp&&sp.x<400?1:-1)*20;
+    p._lastX=x;
+    const dd={kind,lines,fs,lh};
+    top+=bubbleSvg(dd,x,y,w,h,sp?sp.x:null,!!sp&&kind!=='shout'||(!!sp&&kind==='shout'&&false));
+    y+=h+(kind==='shout'?10:(sp?42:16));
+  });
+  const V=308*sc;
+  let H=Math.max(520,Math.ceil(y+V+(p.sfx?30:0)));
+  const cyHead=H-250*sc;
+  const headX=n?sorted.reduce((a,c)=>a+c.x,0)/n:400;
+  let s=`<defs><clipPath id="${uid}c"><rect width="800" height="${H}"/></clipPath></defs><g clip-path="url(#${uid}c)">`;
+  s+=bgSvg(p.bg,H,uid);
+  if(p.time==='evening')s+=`<rect width="800" height="${H}" fill="#ff8a3d" opacity=".24"/>`;
+  if(p.time==='night')s+=`<rect width="800" height="${H}" fill="#0f1c4d" opacity=".5"/>`;
+  s+=moodSvg(p.mood,H,headX,cyHead,uid);
+  sorted.forEach(c=>{
+    const flip=c.x>400?-1:1,fs=c.x<400?-1:1;
+    s+=`<g transform="translate(${c.x} ${cyHead}) scale(${sc})"><g transform="scale(${flip} 1)">${charSvg(c.ch,c.expr)}</g>${fxSvg(c.fx,fs)}</g>`;
+  });
+  if(p.time==='night')s+=`<rect width="800" height="${H}" fill="#0f1c4d" opacity=".12"/>`;
+  if(p.sfx){
+    const right=sorted.length&&sorted[0].x<400;
+    s+=`<text transform="translate(${right?770:30} ${y+34}) rotate(${right?-8:8})" text-anchor="${right?'end':'start'}" font-family="${FONT}" font-size="70" font-weight="900" fill="#ffe94d" stroke="${OL}" stroke-width="9" paint-order="stroke" stroke-linejoin="round">${esc(p.sfx)}</text>`;
+  }
+  s+=top+`</g><rect x="1.5" y="1.5" width="797" height="${H-3}" fill="none" stroke="${OL}" stroke-width="3"/>`;
+  return {H,svg:s};
+}
+function panelEl(T,p,pi){const r=renderPanel(T,p,pi);return `<svg viewBox="0 0 800 ${r.H}" xmlns="http://www.w3.org/2000/svg">${r.svg}</svg>`;}
+function headerSvg(T){
+  const m=T.main,uid='hd';
+  return `<defs><linearGradient id="${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd9a8"/><stop offset="1" stop-color="#ffb3b3"/></linearGradient><clipPath id="hdc"><rect width="800" height="250"/></clipPath></defs><g clip-path="url(#hdc)"><rect width="800" height="250" fill="url(#${uid})"/>
+  <text x="40" y="70" font-family="${FONT}" font-size="24" font-weight="800" fill="#7a3b2e">제 ${T.ep}화</text>
+  ${wrap(T.title,52,470).slice(0,2).map((l,i)=>`<text x="40" y="${130+i*58}" font-family="${FONT}" font-size="52" font-weight="900" fill="#2b2230">${esc(l)}</text>`).join('')}
+  <g transform="translate(640 175) scale(1.05)">${charSvg(m,'smile')}</g>
+  <text x="40" y="214" font-family="${FONT}" font-size="19" font-weight="700" fill="#7a3b2e">${esc(m.name)} 쌤의 학교 이야기</text>${T.author?`<text x="40" y="238" font-family="${FONT}" font-size="19" font-weight="800" fill="#2b2230">✍ 글·그림 ${esc(T.author)}</text>`:''}</g>`;
+}
+function endSvg(){return `<rect width="800" height="130" fill="#fff"/><text x="400" y="78" text-anchor="middle" font-family="${FONT}" font-size="30" font-weight="800" fill="#9b8a7a">- 끝 -</text>`;}
+
+/* ====================== 데이터 정리 ====================== */
+function normPanel(p,ids){
+  p=p||{};
+  const chars=(Array.isArray(p.chars)?p.chars:[]).filter(c=>c&&ids.has(c.id)).slice(0,4).map(c=>({id:c.id,expr:EXPRS[c.expr]?c.expr:'normal',pos:['left','center','right'].includes(c.pos)?c.pos:'center',fx:(Array.isArray(c.fx)?c.fx:(c.fx?[c.fx]:[])).filter(f=>FXS.includes(f)).slice(0,3)}));
+  return {bg:BGS[p.bg]?p.bg:'classroom',time:TIMES[p.time]?p.time:'day',shot:SHOTS[p.shot]?p.shot:'medium',mood:MOODS[p.mood]?p.mood:'none',
+    caption:String(p.caption||'').slice(0,90),sfx:String(p.sfx||'').slice(0,8),chars,
+    dialogues:(Array.isArray(p.dialogues)?p.dialogues:[]).filter(d=>d&&d.text).slice(0,4).map(d=>({who:String(d.who||'main'),text:String(d.text).slice(0,90),kind:KINDS[d.kind]?d.kind:'say'}))};
+}
+function normToon(raw,main,ep,prevCast){
+  const cast=[];const seen=new Set(['main']);
+  (prevCast||[]).forEach(c=>{if(!seen.has(c.id)){seen.add(c.id);cast.push(c);}});
+  (Array.isArray(raw.cast)?raw.cast:[]).slice(0,8).forEach((c,i)=>{const n=normChar(c,'c'+i);if(!seen.has(n.id)){seen.add(n.id);cast.push(n);}});
+  const panels=(Array.isArray(raw.panels)?raw.panels:[]).slice(0,14).map(p=>normPanel(p,seen));
+  if(!panels.length)throw new Error('컷을 만들지 못했어요');
+  return {title:String(raw.title||'이름 없는 이야기').slice(0,30),ep:ep||1,main,cast,panels};
+}
+
+/* ====================== 주인공 설정 ====================== */
+let MAIN=null;
+const MOUT={cardigan:'가디건',blazer:'재킷',casual:'티셔츠',jersey:'체육복'};
+let MS={};
+function loadMainSettings(){
+  let s={};try{s=JSON.parse(localStorage.getItem('toon.main2')||'{}')}catch(e){}
+  return {name:s.name||'지은',hair:HAIRS[s.hair]?s.hair:'wave',color:okCol(s.color,'#d98a8a'),glasses:!!s.glasses,bangs:!!s.bangs,part:['none','center','side'].includes(s.part)?s.part:'side',hairColor:okCol(s.hairColor,'#3b2a24'),skin:okCol(s.skin,SK.f),outfit:MOUT[s.outfit]?s.outfit:'cardigan'};
+}
+function mSw(el,list,key){
+  const l=list.includes(MS[key])?list:[...list,MS[key]];
+  $(el).innerHTML=l.map(c=>`<button type="button" class="sw${MS[key]===c?' on':''}" data-k="${key}" data-v="${c}" style="background:${c}"></button>`).join('');
+}
+function mFormSync(){
+  $('#mName').value=MS.name;$('#mHair').value=MS.hair;$('#mOut').value=MS.outfit;$('#mGlass').checked=MS.glasses;$('#mBangs').checked=MS.bangs;$('#mPart').value=MS.part;
+  mSw('#mOC',OC,'color');mSw('#mHC',HC,'hairColor');mSw('#mSC',SC,'skin');
+}
+function buildMain(){
+  MS={...MS,name:$('#mName').value.trim()||'지은',hair:$('#mHair').value,outfit:$('#mOut').value,glasses:$('#mGlass').checked,bangs:$('#mBangs').checked,part:$('#mPart').value};
+  try{localStorage.setItem('toon.main2',JSON.stringify(MS))}catch(e){}
+  const s=MS;
+  MAIN={id:'main',name:s.name,gender:'f',age:'adult',role:'teacher',hair:s.hair,hairColor:s.hairColor,outfit:s.outfit,outfitColor:s.color,glasses:s.glasses,bangs:s.bangs,part:s.part,skin:s.skin};
+  $('#mainPrev').innerHTML=`<rect x="-110" y="-92" width="220" height="220" fill="#ffeedd"/>`+charSvg(MAIN,'smile');
+  mSw('#mOC',OC,'color');mSw('#mHC',HC,'hairColor');mSw('#mSC',SC,'skin');
+  $('#mainSum').textContent='· '+s.name+' 쌤';
+}
+
+/* ====================== 대본 요청 ====================== */
+function schemaText(){
+  return `{
+ "title":"제목(16자 이내)",
+ "cast":[ {"id":"영문소문자id","name":"이름/호칭","gender":"f|m","age":"child|teen|adult|senior","role":"teacher|student|principal|parent|staff","hair":"${Object.keys(HAIRS).join('|')}","hairColor":"#rrggbb","outfit":"${OUTFITS.join('|')}","outfitColor":"#rrggbb","glasses":false,"bangs":true,"part":"none|center|side"} ],
+ "panels":[ {
+   "bg":"${Object.keys(BGS).join('|')}",
+   "time":"day|evening|night",
+   "shot":"wide|medium|close",
+   "mood":"none|speed|shock|gloom|sparkle",
+   "caption":"상황 설명 내레이션(없으면 빈 문자열)",
+   "sfx":"의성어(없으면 빈 문자열, 예: 쾅!)",
+   "chars":[ {"id":"main","expr":"${Object.keys(EXPRS).join('|')}","pos":"left|center|right","fx":["${FXS.join('","')}"]} ],
+   "dialogues":[ {"who":"등장인물 id","text":"대사","kind":"say|think|shout|whisper|voice"} ]
+ } ]
+}`;
+}
+function buildPrompt({story,n,tone,prevCast,picked,ep,existing,fixReq}){
+  const m=MAIN;
+  let p=`너는 한국 직장인·학교 웹툰을 그리는 인기 작가다. 아래 입력을 바탕으로 세로 스크롤 웹툰 한 화의 컷 대본을 만들어라.
+출력은 반드시 JSON 객체 하나만. 설명, 마크다운, 코드블록 금지.
+
+[주인공] id는 항상 "main". 이름은 "${m.name}", 40세 여자 교사(호칭: ${m.name} 쌤 — 대사와 글에서 '선생님' 대신 '쌤'을 쓰고, 학생들은 "쌤" 또는 "${m.name} 쌤"이라 부른다). 주인공은 cast에 넣지 않는다.
+[배경 세계] 한국의 중·고등학교. 교실, 복도, 교무실, 급식실, 운동장, 교장실 등.
+[JSON 형식]
+${schemaText()}
+
+[규칙]
+- 컷 수는 정확히 ${n}개. 첫 컷은 장소를 보여주는 shot "wide"로 시작하고, 이후 medium/close를 섞어 리듬을 준다. 감정이 터지는 컷은 close.
+- 한 컷에 등장인물 chars는 1~3명(최대 4명). 같은 컷에서 pos는 서로 다르게.
+- 한 컷의 dialogues는 0~3개, 각 대사는 짧게(25자 이내), 입말 그대로. 말하는 사람은 chars에 있어야 한다(없으면 kind를 "voice": 화면 밖 목소리, 방송, 전화).
+- 표정(expr)과 fx(땀, 분노 마크 등)를 적극 활용해 감정이 보이게 한다. 웹툰다운 과장과 유머를 살린다.
+- 조연(학생·동료 교사·교장·학부모)은 cast에 id/외형을 정해 두고 컷마다 일관되게 쓴다. 학생은 outfit "uniform"(age teen), 교장은 "suit".
+- 입력에 없는 큰 사건을 지어내지 말고, 사실을 살리되 컷 연출·대사·농담은 자연스럽게 보태도 된다. 사람 실명은 쓰지 않는다(호칭/가명).
+- 분위기: ${tone}.
+- caption과 sfx는 꼭 필요한 컷에만.`;
+  if(existing){
+    p+=`\n\n[현재 대본]\n${JSON.stringify(existing)}\n\n[수정 요청]\n${fixReq}\n위 현재 대본을 요청대로 고쳐 같은 형식의 전체 JSON을 다시 출력해라. 요청과 상관없는 부분은 최대한 그대로 둔다. 컷 수는 요청이 없으면 유지.`;
+  }else{
+    if(prevCast&&prevCast.length)p+=`\n\n[지난 화 등장인물 — cast에 그대로 다시 쓰고(같은 id·외형), 필요하면 새 인물 추가]\n${JSON.stringify(prevCast.map(({id,name,gender,age,role,hair,hairColor,outfit,outfitColor,glasses,bangs,part})=>({id,name,gender,age,role,hair,hairColor,outfit,outfitColor,glasses,bangs,part})))}\n이번은 제 ${ep}화다.`;
+    if(picked&&picked.length)p+='\n\n[이야기에 꼭 등장시킬 기존 인물 — cast에 같은 id·외형 그대로 넣고, name은 이번 이야기에서 쓸 호칭이니 그대로 써서 이야기에 맞게 활용]\n'+JSON.stringify(picked.map(({id,name,gender,age,role,hair,hairColor,outfit,outfitColor,glasses,bangs,part})=>({id,name,gender,age,role,hair,hairColor,outfit,outfitColor,glasses,bangs,part})));
+    p+=`\n\n[이야기]\n${story}`;
+  }
+  return p;
+}
+function extractJson(t){
+  const a=t.indexOf('{'),b=t.lastIndexOf('}');
+  if(a<0||b<=a)throw new Error('대본을 읽지 못했어요');
+  return JSON.parse(t.slice(a,b+1));
+}
+let abortCtl=null,pasteCtl=null;
+async function askClaude(prompt,onProg){
+  let sample=null;
+  try{if(window.claude&&claude.use)sample=await claude.use('sample');}catch(e){}
+  if(!sample)return askByPaste(prompt);
+  abortCtl=new AbortController();
+  const r=await sample(prompt,{modelTier:'default',cache:false,signal:abortCtl.signal,onText:({text})=>onProg&&onProg(text)});
+  return extractJson(r.text);
+}
+function askByPaste(prompt){
+  return new Promise((resolve,reject)=>{
+    $('#pPrompt').value=prompt;$('#pAns').value='';$('#pMsg').textContent='';
+    $('#pmodal').classList.add('open');pasteCtl={resolve,reject};
+  });
+}
+$('#pCopy').onclick=async()=>{
+  const t=$('#pPrompt');
+  try{await navigator.clipboard.writeText(t.value);$('#pMsg').style.color='#2a7a3a';$('#pMsg').textContent='복사했어요! AI 창에 붙여넣기 하세요.';}
+  catch(e){t.select();try{document.execCommand('copy');$('#pMsg').style.color='#2a7a3a';$('#pMsg').textContent='복사했어요!';}catch(er){$('#pMsg').textContent='글을 길게 눌러 직접 복사해 주세요.';}}
+};
+$('#pOk').onclick=()=>{
+  const txt=$('#pAns').value.trim().replace(/[\u201c\u201d]/g,'"').replace(/[\u2018\u2019]/g,"'");
+  try{
+    let obj;
+    try{obj=extractJson(txt);}catch(e){obj=extractJson(txt.replace(/,\s*([}\]])/g,'$1'));}
+    $('#pmodal').classList.remove('open');const c=pasteCtl;pasteCtl=null;if(c)c.resolve(obj);
+  }catch(e){$('#pMsg').style.color='#a3261a';$('#pMsg').textContent='AI의 답에서 { } 글을 못 찾았어요. 답 전체를 다시 복사해서 붙여넣어 주세요.';}
+};
+$('#pCancel').onclick=()=>{$('#pmodal').classList.remove('open');const c=pasteCtl;pasteCtl=null;if(c)c.reject({code:'cancel'});};
+function showStatus(msg,err,spin){
+  const s=$('#status');s.style.display=msg?'block':'none';s.className='status'+(err?' err':'');
+  s.innerHTML=(spin?'<span class="spin"></span>':'')+esc(msg||'');
+}
+function errMsg(e){
+  if(e&&e.code==='cancel')return '';
+  if(e&&e.code==='unavailable'||e&&e.code==='not_granted')return 'Claude 기능을 쓸 수 없어요. Claude 앱(claude.ai)에서 이 페이지를 열어 주세요.';
+  if(e&&e.code==='rate_limited')return '잠시 너무 많이 요청했어요. 1~2분 뒤에 다시 눌러 주세요.';
+  if(e&&e.name==='SyntaxError')return '대본 형식이 이상하게 왔어요. 다시 한 번 눌러 주세요.';
+  return (e&&e.message)?e.message:'문제가 생겼어요. 다시 시도해 주세요.';
+}
+function progress(t){
+  const c=(t.match(/"bg"/g)||[]).length;
+  showStatus(c?`컷을 구상하는 중… (${c}컷째)`:'이야기를 읽고 컷을 나누는 중…',false,true);
+}
+
+/* ====================== 화면 ====================== */
+let toon=null;
+function setBusy(b){$('#go').disabled=b;$('#bFix').disabled=b;}
+function renderAll(){
+  if(!toon)return;
+  rememberChars(toon.cast);
+  $('#result').style.display='block';
+  $('#keepRow').style.display='flex';
+  const strip=$('#strip');
+  let h=`<svg viewBox="0 0 800 250" xmlns="http://www.w3.org/2000/svg">${headerSvg(toon)}</svg>`;
+  toon.panels.forEach((p,i)=>{
+    h+=`<section class="cut" data-i="${i}"><div class="svgwrap">${panelEl(toon,p,i)}</div><div class="tools"><button class="sm" data-act="edit">✏️ 고치기</button></div><div class="editor">${editorHtml(p,i)}</div></section>`;
+  });
+  h+=`<svg viewBox="0 0 800 130" xmlns="http://www.w3.org/2000/svg">${endSvg()}</svg>`;
+  strip.innerHTML=h;
+  $('#tTitle').value=toon.title;$('#tEp').value=toon.ep;
+}
+function viewHtml(T){
+  let h=`<svg viewBox="0 0 800 250" xmlns="http://www.w3.org/2000/svg">${headerSvg(T)}</svg>`;
+  T.panels.forEach((p,i)=>{h+=`<div style="margin-bottom:22px">${panelEl(T,p,i)}</div>`;});
+  return h+`<svg viewBox="0 0 800 130" xmlns="http://www.w3.org/2000/svg">${endSvg()}</svg>`;
+}
+function redrawHeader(){const f=$('#strip').firstElementChild;if(f&&toon)f.innerHTML=headerSvg(toon);}
+$('#tTitle').addEventListener('input',e=>{if(toon){toon.title=e.target.value.slice(0,30)||'제목 없음';redrawHeader();}});
+$('#tEp').addEventListener('input',e=>{if(toon){toon.ep=Math.max(1,Math.min(999,parseInt(e.target.value)||1));redrawHeader();}});
+function opt(map,val){return Object.entries(map).map(([k,v])=>`<option value="${k}"${k===val?' selected':''}>${esc(v)}</option>`).join('');}
+function nameOf(id){const c=id==='main'?toon.main:toon.cast.find(x=>x.id===id);return c?(c.name||c.id)+(id==='main'?' 쌤':''):id;}
+function editorHtml(p,i){
+  let h=`<div class="g"><div><label>배경</label><select data-f="bg">${opt(BGS,p.bg)}</select></div><div><label>시간</label><select data-f="time">${opt(TIMES,p.time)}</select></div><div><label>카메라</label><select data-f="shot">${opt(SHOTS,p.shot)}</select></div><div><label>효과</label><select data-f="mood">${opt(MOODS,p.mood)}</select></div></div>`;
+  h+=`<label>설명 글(네모 상자)</label><input type="text" data-f="caption" value="${esc(p.caption)}"><label>효과음</label><input type="text" data-f="sfx" maxlength="8" value="${esc(p.sfx)}">`;
+  h+=`<h4>대사</h4>`;
+  p.dialogues.forEach((d,j)=>{h+=`<div class="dl"><select data-f="dwho" data-j="${j}">${[['main',nameOf('main')],...toon.cast.map(c=>[c.id,nameOf(c.id)])].map(([id,nm])=>`<option value="${esc(id)}"${id===d.who?' selected':''}>${esc(nm)}</option>`).join('')}</select><input type="text" data-f="dtext" data-j="${j}" value="${esc(d.text)}"></div>`;});
+  h+=`<button class="sm" data-act="adddlg">＋ 대사 추가</button> <button class="sm" data-act="deldlg">－ 마지막 대사 지우기</button><h4>표정</h4><div class="g">`;
+  p.chars.forEach((c,j)=>{h+=`<div><label>${esc(nameOf(c.id))}</label><select data-f="expr" data-j="${j}">${opt(EXPRS,c.expr)}</select></div>`;});
+  h+=`</div><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="sm" data-act="dup">이 컷 복제</button><button class="sm" data-act="del" style="background:#ffd8d3">이 컷 삭제</button></div>`;
+  return h;
+}
+function redrawCut(sec,i){sec.querySelector('.svgwrap').innerHTML=panelEl(toon,toon.panels[i],i);}
+$('#strip').addEventListener('input',onEdit);
+$('#strip').addEventListener('change',onEdit);
+function onEdit(e){
+  const t=e.target,f=t.dataset.f;if(!f)return;
+  const sec=t.closest('.cut'),i=+sec.dataset.i,p=toon.panels[i],j=+t.dataset.j;
+  if(f==='dtext')p.dialogues[j].text=t.value.slice(0,90);
+  else if(f==='dwho')p.dialogues[j].who=t.value;
+  else if(f==='expr')p.chars[j].expr=t.value;
+  else if(['bg','time','shot','mood','caption','sfx'].includes(f))p[f]=t.value;
+  redrawCut(sec,i);
+}
+$('#strip').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-act]');if(!b)return;
+  const sec=b.closest('.cut'),i=+sec.dataset.i,p=toon.panels[i],act=b.dataset.act;
+  if(act==='edit'){sec.querySelector('.editor').classList.toggle('open');return;}
+  if(act==='adddlg'){if(p.dialogues.length<4)p.dialogues.push({who:p.chars[0]?p.chars[0].id:'main',text:'…',kind:'say'});}
+  else if(act==='deldlg')p.dialogues.pop();
+  else if(act==='dup'){toon.panels.splice(i+1,0,JSON.parse(JSON.stringify(p)));}
+  else if(act==='del'){if(toon.panels.length>1&&confirm('이 컷을 지울까요?'))toon.panels.splice(i,1);else return;}
+  const open=[...document.querySelectorAll('.cut')].map(c=>c.querySelector('.editor').classList.contains('open'));
+  renderAll();
+  if(act==='adddlg'||act==='deldlg')document.querySelectorAll('.cut')[i].querySelector('.editor').classList.add('open');
+});
+
+async function make(){
+  const story=$('#story').value.trim();
+  if(story.length<8){showStatus('이야기를 조금 더 적어 주세요 (한두 문장 이상).',true);return;}
+  try{localStorage.setItem('toon.story',story)}catch(e){}
+  const keep=$('#keepCast').checked&&toon;
+  const ep=keep?toon.ep+1:1,prev=keep?toon.cast:[];
+  const picked=getChars().filter(c=>picks.has(c.id)&&!prev.some(x=>x.id===c.id)).map(c=>({...c,name:(pickNames[c.id]||'').trim()||c.name}));
+  setBusy(true);showStatus('이야기를 읽고 컷을 나누는 중…',false,true);
+  try{
+    const raw=await askClaude(buildPrompt({story,n:+$('#nCuts').value,tone:$('#tone').value,prevCast:prev,picked,ep}),progress);
+    toon=normToon(raw,MAIN,ep,[...picked,...prev]);toon.author=$('#author').value.trim();
+    renderAll();showStatus('');
+    $('#result').scrollIntoView({behavior:'smooth'});
+  }catch(e){showStatus(errMsg(e),true);}
+  setBusy(false);
+}
+async function fixIt(){
+  const req=$('#fix').value.trim();
+  if(!req||!toon){showStatus('어떻게 고칠지 적어 주세요.',true);return;}
+  setBusy(true);showStatus('고쳐서 다시 그리는 중…',false,true);
+  try{
+    const snap={title:toon.title,cast:toon.cast,panels:toon.panels.map(({_lastX,...r})=>r)};
+    const raw=await askClaude(buildPrompt({existing:snap,fixReq:req,n:toon.panels.length,tone:$('#tone').value}),progress);
+    const keepMain=toon.main,ep=toon.ep,au=toon.author||'',sid=toon.sharedId;
+    toon=normToon(raw,keepMain,ep);toon.author=au;if(sid)toon.sharedId=sid;
+    renderAll();showStatus('');$('#fix').value='';
+  }catch(e){showStatus(errMsg(e),true);}
+  setBusy(false);
+}
+
+/* ====================== 등장인물 보관 ====================== */
+const picks=new Set(),pickNames={};
+let DB=null,UID=null,CANW=false,ISADMIN=false,episodes=[],likes=[],sharedChars=[];
+function getLocalChars(){try{return JSON.parse(localStorage.getItem('toon.chars')||'[]').map(c=>normChar(c,c.id))}catch(e){return[]}}
+function getChars(){
+  const sh=sharedChars.map(c=>({...normChar(c,c.id),shared:true,uid:c.uid,byName:String(c.byName||'').slice(0,10)}));
+  return [...sh,...getLocalChars()];
+}
+function putChars(l){try{localStorage.setItem('toon.chars',JSON.stringify(l.slice(0,40)))}catch(e){}}
+function rememberChars(cast){
+  const l=getLocalChars();
+  cast.forEach(c=>{
+    if(!c.name)return;
+    if(l.some(x=>x.id===c.id)||sharedChars.some(x=>x.id===c.id))return;
+    const i=l.findIndex(x=>x.name===c.name);
+    if(i>=0){c={...c,id:l[i].id};l[i]=c;}
+    else{let id=c.id;while(l.some(x=>x.id===id)||id==='main')id=c.id+Math.random().toString(36).slice(2,5);l.push({...c,id});}
+  });
+  putChars(l);renderChars();
+}
+function renderChars(){
+  const l=getChars();$('#charBox').style.display='block';
+  $('#charLib').innerHTML=`<div class="cc add" data-add="1"><b>＋</b>새 인물</div>`+l.map(c=>`<div class="cc${picks.has(c.id)?' on':''}" data-id="${esc(c.id)}"><button class="e" data-ed="${esc(c.id)}" title="꾸미기">✏️</button><svg viewBox="-100 -85 200 200">${charSvg(c,'smile')}</svg>${picks.has(c.id)?`<input class="cn" data-cn="${esc(c.id)}" maxlength="8" value="${esc(pickNames[c.id]!=null?pickNames[c.id]:c.name)}" placeholder="이번 호칭">`:esc(c.name)}${c.shared?`<div style="font-size:10px;color:var(--mut)">🌐${esc(c.byName)}</div>`:''}${(!c.shared||(UID&&c.uid===UID))?`<button class="x" data-rm="${esc(c.id)}" title="삭제">×</button>`:''}</div>`).join('');
+}
+$('#charLib').addEventListener('input',e=>{const id=e.target.dataset.cn;if(id)pickNames[id]=e.target.value;});
+$('#charLib').addEventListener('click',e=>{
+  if(e.target.classList.contains('cn'))return;
+  const rm=e.target.dataset.rm,ed=e.target.dataset.ed;
+  if(ed){editChar(ed);return;}
+  if(e.target.closest('[data-add]')){editChar(null);return;}
+  if(rm){if(confirm('이 인물을 지울까요?')){const sc=sharedChars.find(c=>c.id===rm);if(sc){if(DB)DB.doc('chars/'+rm).delete().catch(()=>{});}else putChars(getLocalChars().filter(c=>c.id!==rm));picks.delete(rm);renderChars();}return;}
+  const cc=e.target.closest('.cc');if(!cc)return;
+  const id=cc.dataset.id;picks.has(id)?picks.delete(id):picks.add(id);renderChars();
+});
+
+/* ====================== 인물 꾸미기 ====================== */
+const ROLES={student:'학생',teacher:'교사',principal:'교장·교감',parent:'학부모',staff:'그 밖의 어른'};
+const AGES={child:'어린이',teen:'청소년',adult:'어른',senior:'어르신'};
+const OUTN={cardigan:'가디건',blazer:'재킷',suit:'정장',uniform:'교복',casual:'티셔츠',jersey:'체육복'};
+const HC=['#2a2226','#3b2a24','#5a3a2c','#8a5a3a','#c9a06a','#e8d9a0','#bdbdc6','#f2f2f4','#b03a2e','#e58fb0'];
+const SC=['#fde3d3','#f5d4b8','#e8b998','#c68c66'];
+const OC=['#2f3b66','#4a5a78','#3a3a4a','#d98a8a','#7fa8c9','#9bb88a','#b79ad1','#e0b062','#c0504d','#8a8f99','#f2f2f2'];
+let ec=null,ecId=null;
+let ecShare=false,ecShareId=null;
+function editChar(id){
+  ecId=id;ecShareId=null;ecShare=false;
+  const c=id?getChars().find(x=>x.id===id):null;
+  if(c&&c.shared){
+    if(UID&&c.uid===UID){ecShareId=c.id;ecShare=true;}
+    else{ecId=null;}
+  }
+  ec=c?{...c}:normChar({name:'',gender:'f',age:'teen',role:'student',hair:'bob',outfit:'uniform'},'new');
+  delete ec.shared;delete ec.byName;delete ec.uid;
+  $('#cDesc').value='';$('#cMsg').textContent='';
+  $('#cDel').style.display=ecId?'':'none';
+  ecForm();$('#cmodal').classList.add('open');
+}
+function sw(list,key){return `<div class="sws">`+list.map(c=>`<button type="button" class="sw${ec[key]===c?' on':''}" data-k="${key}" data-v="${c}" style="background:${c}"></button>`).join('')+`</div>`;}
+function ecSel(key,map){return `<select data-k="${key}">${opt(map,ec[key])}</select>`;}
+function ecForm(){
+  $('#cFields').innerHTML=`<div class="w"><label>이름 (웹툰에 나오는 호칭)</label><input type="text" id="cName" maxlength="8" value="${esc(ec.name)}" placeholder="예) 민수, 체육쌤, 교장쌤"></div>
+  <div><label>성별</label>${ecSel('gender',{f:'여자',m:'남자'})}</div><div><label>나이대</label>${ecSel('age',AGES)}</div>
+  <div><label>역할</label>${ecSel('role',ROLES)}</div><div><label>머리 모양</label>${ecSel('hair',HAIRS)}</div>
+  <div class="w"><label>머리색</label>${sw(HC,'hairColor')}</div>
+  <div class="w"><label>피부색</label>${sw(SC,'skin')}</div>
+  <div><label>옷</label>${ecSel('outfit',OUTN)}</div>
+  <div><label>앞머리</label><select data-k="bangs"><option value="1"${ec.bangs?' selected':''}>있어요</option><option value="0"${ec.bangs?'':' selected'}>없어요</option></select></div>
+  <div><label>가르마</label><select data-k="part"><option value="none"${ec.part==='none'?' selected':''}>없음</option><option value="center"${ec.part==='center'?' selected':''}>가운데</option><option value="side"${ec.part==='side'?' selected':''}>옆</option></select></div>
+  <div><label>안경</label><select data-k="glasses"><option value="0"${ec.glasses?'':' selected'}>안 써요</option><option value="1"${ec.glasses?' selected':''}>써요</option></select></div>
+  <div class="w"><label>옷 색</label>${sw(OC,'outfitColor')}</div>
+  ${(DB&&UID&&CANW)?`<div class="w"><label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px"><input type="checkbox" id="cShare"${ecShare?' checked':''}> 🌐 공용 인물로 공유 (함께 쓰는 선생님들도 고를 수 있어요)</label></div>`:''}`;
+  ecPrev();
+}
+function ecPrev(){$('#cPrev').innerHTML=charSvg(ec,'smile');}
+$('#cFields').addEventListener('input',e=>{if(e.target.id==='cName'){ec.name=e.target.value;}});
+$('#cFields').addEventListener('change',e=>{if(e.target.id==='cShare'){ecShare=e.target.checked;return;}const k=e.target.dataset.k;if(!k)return;ec[k]=(k==='glasses'||k==='bangs')?e.target.value==='1':e.target.value;ecForm();});
+$('#cFields').addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;ec[b.dataset.k]=b.dataset.v;ecForm();});
+$('#cCancel').onclick=()=>$('#cmodal').classList.remove('open');
+$('#cSave').onclick=async()=>{
+  const name=(ec.name||'').trim()||'이름없음';
+  const wantShare=ecShare&&DB&&UID&&CANW;
+  let id=ecId||('u'+Date.now().toString(36));
+  try{
+    if(wantShare){
+      const sid=ecShareId||('s_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5));
+      const c=normChar({...ec,name,id:sid},sid);
+      await DB.doc('chars/'+sid).set({...c,uid:UID,byName:($('#author').value.trim()||'').slice(0,10)});
+      if(ecId&&ecId!==sid)putChars(getLocalChars().filter(x=>x.id!==ecId));
+    }else{
+      if(ecShareId&&DB){await DB.doc('chars/'+ecShareId).delete();id='u'+Date.now().toString(36);}
+      const c=normChar({...ec,name,id},id);
+      const l=getLocalChars(),i=l.findIndex(x=>x.id===id);
+      if(i>=0)l[i]=c;else l.unshift(c);
+      putChars(l);
+    }
+  }catch(e){$('#cMsg').textContent='공용 저장에 실패했어요: '+errMsg(e);return;}
+  renderChars();$('#cmodal').classList.remove('open');
+};
+$('#cDel').onclick=()=>{if(ecId&&confirm('이 인물을 지울까요?')){if(ecShareId){if(DB)DB.doc('chars/'+ecShareId).delete().catch(()=>{});}else putChars(getLocalChars().filter(c=>c.id!==ecId));picks.delete(ecId);renderChars();$('#cmodal').classList.remove('open');}};
+$('#cAsk').onclick=async()=>{
+  const d=$('#cDesc').value.trim();
+  if(d.length<2){$('#cMsg').textContent='어떤 인물인지 적어 주세요.';return;}
+  $('#cAsk').disabled=true;$('#cMsg').textContent='그리는 중…';
+  try{
+    const raw=await askClaude(`다음 설명을 보고 웹툰 인물의 외형을 JSON 객체 하나로만 출력해라. 설명, 마크다운, 코드블록 금지.
+형식: {"name":"이름/호칭(8자 이내)","gender":"f|m","age":"child|teen|adult|senior","role":"student|teacher|principal|parent|staff","hair":"${Object.keys(HAIRS).join('|')}","hairColor":"#rrggbb","skin":"#rrggbb (밝음 #fde3d3, 보통 #f5d4b8, 갈색 #e8b998, 짙음 #c68c66 중 하나)","outfit":"${OUTFITS.join('|')}","outfitColor":"#rrggbb","glasses":true|false,"bangs":true|false(앞머리 있으면 true),"part":"none|center|side"}
+학생이면 outfit은 uniform, 체육 교사는 jersey, 교장은 suit가 어울린다. 설명에 없는 부분은 자연스럽게 정한다.
+설명: ${d}`);
+    const keep=ec.name;
+    ec={...normChar(raw,'new')};
+    if(!ec.name)ec.name=keep;
+    ecForm();$('#cMsg').textContent='그렸어요! 마음에 안 들면 아래에서 직접 바꿔 보세요.';
+  }catch(e){$('#cMsg').textContent=errMsg(e);}
+  $('#cAsk').disabled=false;
+};
+
+/* ====================== 보관함 ====================== */
+function getLib(){try{return JSON.parse(localStorage.getItem('toon.lib')||'[]')}catch(e){return[]}}
+function putLib(l){try{localStorage.setItem('toon.lib',JSON.stringify(l));return true}catch(e){showStatus('저장 공간이 부족해요. 보관함에서 옛날 것을 지워 주세요.',true);return false}}
+function renderLib(){
+  const l=getLib();$('#libCard').style.display=l.length?'block':'none';
+  $('#lib').innerHTML=l.map((x,i)=>`<div class="saved"><div class="t">${esc(x.title)} <span class="d">제${x.ep}화 · ${esc(x.date)}</span></div><button class="sm" data-open="${i}">열기</button><button class="sm" data-rm="${i}" style="background:#ffd8d3">삭제</button></div>`).join('');
+}
+$('#lib').addEventListener('click',e=>{
+  const o=e.target.dataset.open,r=e.target.dataset.rm,l=getLib();
+  if(o!=null){toon=l[+o].toon;renderAll();$('#result').scrollIntoView({behavior:'smooth'});}
+  if(r!=null&&confirm('이 웹툰을 보관함에서 지울까요?')){l.splice(+r,1);putLib(l);renderLib();}
+});
+$('#bSave').onclick=()=>{
+  if(!toon)return;
+  const l=getLib(),d=new Date(),date=`${d.getMonth()+1}/${d.getDate()}`;
+  const copy=JSON.parse(JSON.stringify(toon));copy.panels.forEach(p=>delete p._lastX);
+  const idx=l.findIndex(x=>x.title===toon.title&&x.ep===toon.ep);
+  const item={title:toon.title,ep:toon.ep,date,toon:copy};
+  if(idx>=0)l[idx]=item;else l.unshift(item);
+  if(putLib(l.slice(0,30))){renderLib();showStatus('보관함에 저장했어요 ✔');setTimeout(()=>showStatus(''),2500);}
+};
+
+/* ====================== 그림 파일 저장 ====================== */
+function stripSvg(T){
+  let y=0,parts=[];
+  parts.push(`<g transform="translate(0 0)">${headerSvg(T)}</g>`);y+=250;
+  T.panels.forEach((p,i)=>{const r=renderPanel(T,p,i);y+=24;parts.push(`<g transform="translate(0 ${y})">${r.svg}</g>`);y+=r.H;});
+  y+=24;parts.push(`<g transform="translate(0 ${y})">${endSvg()}</g>`);y+=130;
+  return {H:y,svg:`<svg xmlns="http://www.w3.org/2000/svg" width="800" height="${y}" viewBox="0 0 800 ${y}"><rect width="800" height="${y}" fill="#fff"/>${parts.join('')}</svg>`};
+}
+async function savePng(T){
+  if(!T)return;
+  showStatus('그림 파일을 만드는 중…',false,true);
+  try{
+    const {H,svg}=stripSvg(T);
+    const scale=Math.min(1.5,15000/H);
+    const img=new Image();
+    await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('그림 변환에 실패했어요'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});
+    const cv=document.createElement('canvas');cv.width=Math.round(800*scale);cv.height=Math.round(H*scale);
+    const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(img,0,0,cv.width,cv.height);
+    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+    if(!blob)throw new Error('그림 변환에 실패했어요');
+    const fname=`웹툰_${T.title.replace(/[\\/:*?"<>|]/g,'')}.png`;
+    let saved=false;
+    try{const dl=window.claude&&await claude.use('downloads');if(dl){await dl.save({filename:fname,data:blob});saved=true;}}catch(e){}
+    if(saved)showStatus('저장했어요 ✔');
+    else{$('#mImg').src=URL.createObjectURL(blob);$('#modal').classList.add('open');showStatus('');}
+    if(saved)setTimeout(()=>showStatus(''),2500);
+  }catch(e){showStatus(errMsg(e),true);}
+}
+$('#mClose').onclick=()=>$('#modal').classList.remove('open');
+$('#bPng').onclick=()=>savePng(toon);
+
+/* ====================== 함께 보는 웹툰 (공유) ====================== */
+function sanitizeToon(t){
+  t=t||{};
+  const main=normChar({...(t.main||{}),id:'main',role:'teacher'},'main');main.id='main';main.role='teacher';
+  const seen=new Set(['main']),cast=[];
+  (Array.isArray(t.cast)?t.cast:[]).slice(0,14).forEach((c,i)=>{const n=normChar(c,'c'+i);if(!seen.has(n.id)){seen.add(n.id);cast.push(n);}});
+  const panels=(Array.isArray(t.panels)?t.panels:[]).slice(0,14).map(p=>normPanel(p,seen));
+  return {title:String(t.title||'제목 없음').slice(0,30),ep:Math.max(1,parseInt(t.ep)||1),author:String(t.author||'').slice(0,10),main,cast,panels};
+}
+let feedLoaded=false,feedShow=20,curView=null;
+function setTab(t){
+  $('#tabMake').classList.toggle('on',t==='make');$('#tabFeed').classList.toggle('on',t==='feed');
+  $('#viewMake').style.display=t==='make'?'block':'none';$('#viewFeed').style.display=t==='feed'?'block':'none';
+  if(t==='feed')backToList();
+}
+$('#tabMake').onclick=()=>setTab('make');$('#tabFeed').onclick=()=>setTab('feed');
+function fmtDate(ms){try{const d=new Date(ms);return `${d.getMonth()+1}/${d.getDate()}`}catch(e){return ''}}
+function likeCount(id){return likes.filter(l=>l.ep===id).length;}
+function iLiked(id){return !!UID&&likes.some(l=>l.ep===id&&l.uid===UID);}
+function feedNote(){
+  let m='';
+  if(!DB)m=SHEET_URL?'암호를 넣으면 볼 수 있어요.':'아직 「함께 쓰는 주소」가 연결되지 않아서, 혼자 쓰기 모드예요.';
+  else if(!feedLoaded)m='불러오는 중…';
+  else if(!episodes.length)m='아직 올라온 웹툰이 없어요. 「만들기」에서 첫 화를 올려 보세요!';
+  else if(!CANW)m='보기만 할 수 있어요. 올리려면 주인에게 「편집 권한(Contributor)」으로 초대해 달라고 하세요.';
+  $('#feedNote').textContent=m;
+}
+function renderFeed(){
+  $('#feedN').textContent=episodes.length?`(${episodes.length})`:'';
+  feedNote();
+  if(curView){return;}
+  const list=[...episodes].sort((a,b)=>(b.ep||0)-(a.ep||0)||(b.createdAt||0)-(a.createdAt||0));
+  $('#feedList').innerHTML=list.slice(0,feedShow).map(e=>{
+    const T=sanitizeToon(e.toon);
+    return `<div class="fc"><div class="cv"><svg viewBox="0 0 800 250">${headerSvg({...T,author:''})}</svg></div><div class="m"><div class="t">제${esc(String(e.ep||T.ep))}화 · ${esc(T.title)}</div><div class="a">✍️ ${esc(String(e.author||T.author||'이름 없음').slice(0,10))} · ${fmtDate(e.createdAt)} · ❤ ${likeCount(e.id)}</div><button class="sm pri" data-v="${esc(e.id)}" style="margin-top:6px">보기</button></div></div>`;
+  }).join('')+(list.length>feedShow?`<button id="moreFeed" style="width:100%">더 보기</button>`:'');
+}
+$('#feedList').addEventListener('click',e=>{
+  if(e.target.id==='moreFeed'){feedShow+=20;renderFeed();return;}
+  const id=e.target.dataset.v;if(id)openViewer(id);
+});
+function backToList(){curView=null;$('#viewer').style.display='none';$('#feedList').style.display='block';renderFeed();}
+function openViewer(id){
+  const e=episodes.find(x=>x.id===id);if(!e)return;
+  curView=id;
+  $('#feedList').style.display='none';$('#viewer').style.display='block';
+  $('#vstrip').innerHTML=viewHtml(sanitizeToon(e.toon));
+  renderVbar();window.scrollTo({top:0});
+}
+function renderVbar(){
+  const e=episodes.find(x=>x.id===curView);if(!e){backToList();return;}
+  const mine=UID&&e.uid===UID;
+  $('#vbar').innerHTML=`<button data-a="back">← 목록</button><button class="pri" data-a="like"${(UID&&CANW)?'':' disabled'}>${iLiked(e.id)?'💗':'🤍'} 공감 ${likeCount(e.id)}</button><button class="pri" data-a="png">🖼️ 그림 저장</button><button class="pri" data-a="copy">${mine?'✏️ 이어서 고치기':'📋 복사해서 고치기'}</button>${(mine||ISADMIN)?'<button data-a="del" style="background:#ffd8d3">🗑 지우기</button>':''}`;
+}
+$('#vbar').addEventListener('click',async ev=>{
+  const b=ev.target.closest('button[data-a]');if(!b)return;
+  const a=b.dataset.a,e=episodes.find(x=>x.id===curView);if(!e&&a!=='back')return;
+  if(a==='back')backToList();
+  else if(a==='png')savePng(sanitizeToon(e.toon));
+  else if(a==='like'){
+    try{const ref=DB.doc('likes/'+e.id+'_'+UID);if(iLiked(e.id))await ref.delete();else await ref.set({ep:e.id,uid:UID});}catch(er){}
+  }
+  else if(a==='copy'){
+    const t=sanitizeToon(e.toon);t.author=e.author||t.author;
+    if(UID&&e.uid===UID){t.sharedId=e.id;}
+    toon=t;setTab('make');renderAll();$('#result').scrollIntoView({behavior:'smooth'});
+  }
+  else if(a==='del'){
+    if(confirm('이 웹툰을 모두의 목록에서 지울까요? (되돌릴 수 없어요)')){try{await DB.doc('episodes/'+e.id).delete();backToList();}catch(er){alert('지우지 못했어요.');}}
+  }
+});
+function pubMsg(m,err){const s=$('#pubStatus');s.style.display=m?'block':'none';s.className='status'+(err?' err':'');s.textContent=m||'';}
+async function publish(){
+  if(!toon)return;
+  if(!DB||!UID){pubMsg(SHEET_URL?'암호를 먼저 넣어 주세요.':'아직 「함께 쓰는 주소」가 연결되지 않았어요. (혼자 쓰기 모드)',true);return;}
+  if(!CANW){pubMsg('올릴 권한이 없어요. 주인에게 「편집 권한(Contributor)」으로 초대해 달라고 하세요.',true);return;}
+  const au=$('#author').value.trim();
+  if(!au){pubMsg('위쪽 「작성자명」을 먼저 적어 주세요.',true);$('#author').focus();return;}
+  toon.author=au;
+  const old=toon.sharedId?episodes.find(x=>x.id===toon.sharedId&&x.uid===UID):null;
+  const id=old?old.id:('e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5));
+  if(!old){
+    toon.sharedId=null;
+    if(episodes.some(x=>(+x.ep||0)===toon.ep)){toon.ep=Math.max(0,...episodes.map(x=>+x.ep||0))+1;$('#tEp').value=toon.ep;}
+  }
+  redrawHeader();
+  const t=JSON.parse(JSON.stringify(toon));delete t.sharedId;t.panels.forEach(p=>delete p._lastX);
+  $('#bPub').disabled=true;pubMsg('올리는 중…');
+  try{
+    await DB.doc('episodes/'+id).set({author:au,uid:UID,title:t.title,ep:t.ep,createdAt:old?old.createdAt:Date.now(),updatedAt:Date.now(),toon:t});
+    toon.sharedId=id;
+    pubMsg(`제${t.ep}화를 올렸어요 ✔ 「함께 보는 웹툰」 탭에서 볼 수 있어요.`);
+  }catch(e){pubMsg(e&&e.code==='quota_exceeded'?'저장 공간이 가득 찼어요. 오래된 웹툰을 지워 주세요.':'올리지 못했어요. 잠시 후 다시 눌러 주세요.',true);}
+  $('#bPub').disabled=false;
+}
+$('#bPub').onclick=publish;
+function getUid(){let u='';try{u=localStorage.getItem('toon.uid')||'';if(!u){u='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);localStorage.setItem('toon.uid',u);}}catch(e){u='d'+Math.random().toString(36).slice(2,10);}return u;}
+function startSubs(){
+  const timer=setTimeout(()=>{if(!feedLoaded)$('#feedNote').textContent='아직 연결 중이에요… 잠시만 기다려 주세요.';},10000);
+  DB.collection('episodes').orderBy('createdAt','desc').limit(100).onSnapshot(snap=>{
+    clearTimeout(timer);feedLoaded=true;
+    episodes=snap.docs.map(d=>({id:d.id,...d.data()}));
+    if(curView&&!episodes.some(x=>x.id===curView))curView=null;
+    renderFeed();if(curView)renderVbar();
+  },err=>{clearTimeout(timer);$('#feedNote').textContent='목록을 불러오지 못했어요.';});
+  DB.collection('likes').limit(1000).onSnapshot(snap=>{likes=snap.docs.map(d=>d.data());renderFeed();if(curView)renderVbar();},()=>{});
+  DB.collection('chars').limit(200).onSnapshot(snap=>{sharedChars=snap.docs.map(d=>({...d.data(),id:d.id}));renderChars();},()=>{});
+}
+/* ---- 구글 시트(Apps Script) 연결: 클로드 밖에서 쓸 때 ---- */
+function makeSheetDB(url,pw){
+  const listeners=[],cache={};
+  async function call(body){
+    let r;
+    try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,pw})});}
+    catch(e){throw {code:'unavailable',message:'net'};}
+    const j=await r.json().catch(()=>null);
+    if(!j)throw {code:'unavailable',message:'bad'};
+    if(!j.ok)throw {code:j.error==='pw'?'badpw':'unavailable',message:j.error};
+    return j;
+  }
+  async function refresh(col){const j=await call({action:'list',col});cache[col]=j.docs||[];listeners.filter(l=>l.col===col).forEach(l=>l.fire());}
+  function collection(col){
+    let ord=null,lim=1000;
+    const q={
+      orderBy(f,d){ord=[f,d||'asc'];return q;},
+      limit(n){lim=n;return q;},
+      onSnapshot(next,err){
+        const l={col,fire(){
+          let docs=(cache[col]||[]).map(d=>({id:d.id,data:()=>d.data}));
+          if(ord)docs.sort((a,b)=>{const x=a.data()[ord[0]],y=b.data()[ord[0]];return (x>y?1:x<y?-1:0)*(ord[1]==='desc'?-1:1);});
+          next({docs:docs.slice(0,lim)});}};
+        listeners.push(l);
+        refresh(col).catch(e=>{if(e&&e.code==='badpw')lockUp('암호가 바뀌었어요. 다시 넣어 주세요');if(err)err(e);});
+        return ()=>{const i=listeners.indexOf(l);if(i>=0)listeners.splice(i,1);};
+      }};
+    return q;
+  }
+  function doc(path){
+    const i=path.indexOf('/'),col=path.slice(0,i),id=path.slice(i+1);
+    return {
+      async set(data){await call({action:'set',col,id,data});await refresh(col);},
+      async delete(){await call({action:'delete',col,id});await refresh(col);}
+    };
+  }
+  setInterval(()=>{
+    if(document.hidden)return;
+    [...new Set(listeners.map(l=>l.col))].forEach(c=>refresh(c).catch(e=>{if(e&&e.code==='badpw')lockUp('암호가 바뀌었어요. 다시 넣어 주세요');}));
+  },30000);
+  return {collection,doc,ping:()=>call({action:'ping'})};
+}
+function getPw(){let v='';try{v=localStorage.getItem('toon.pw')||'';}catch(e){}if(!v){const m=document.cookie.match(/(?:^|;\s*)tpw=([^;]*)/);if(m)try{v=decodeURIComponent(m[1]);}catch(e){}}return v;}
+function setPw(v){try{localStorage.setItem('toon.pw',v);}catch(e){}try{document.cookie='tpw='+encodeURIComponent(v)+'; max-age=315360000; path=/; SameSite=Lax; Secure';}catch(e){}try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}}
+function clearPw(){try{localStorage.removeItem('toon.pw');}catch(e){}try{document.cookie='tpw=; max-age=0; path=/; SameSite=Lax; Secure';}catch(e){}}
+function lockUp(msg){
+  clearPw();DB=null;UID=null;CANW=false;feedLoaded=false;episodes=[];likes=[];sharedChars=[];
+  document.documentElement.classList.add('locked');
+  $('#lockMsg').textContent=msg||'';$('#pwIn').value='';setTimeout(()=>$('#pwIn').focus(),50);
+}
+async function connectSheet(pw){
+  const sdb=makeSheetDB(SHEET_URL,pw);
+  await sdb.ping();
+  DB=sdb;UID=getUid();CANW=true;ISADMIN=false;
+  setPw(pw);startSubs();
+}
+$('#lockForm').onsubmit=async e=>{
+  e.preventDefault();
+  const v=$('#pwIn').value.trim();if(!v)return;
+  $('#lockMsg').textContent='확인 중…';
+  try{await connectSheet(v);document.documentElement.classList.remove('locked');$('#lockMsg').textContent='';renderFeed();renderChars();}
+  catch(er){$('#lockMsg').textContent=er&&er.code==='badpw'?'암호가 달라요':'연결에 실패했어요. 다시 해 주세요.';}
+};
+$('#lockBtn').onclick=()=>{if(confirm('이 기기에서 잠글까요? 다음에 암호를 다시 넣어야 해요.'))lockUp();};
+async function initShared(){
+  renderFeed();
+  if(LOCKED_MODE){
+    $('#lockBtn').hidden=false;
+    const pw=getPw();
+    if(!pw){lockUp();return;}
+    try{await connectSheet(pw);document.documentElement.classList.remove('locked');}
+    catch(e){lockUp(e&&e.code==='badpw'?'암호가 바뀌었어요. 다시 넣어 주세요':'연결에 실패했어요. 암호를 다시 넣어 보세요.');}
+    renderFeed();renderChars();return;
+  }
+  if(!window.claude||!claude.use){renderFeed();return;}
+  try{
+    DB=await claude.use('db');
+    if(!DB){renderFeed();return;}
+    const U=await claude.use('user');
+    if(U){
+      try{UID=await U.id();}catch(e){}
+      try{CANW=(await U.can('data.write'))!==false;}catch(e){CANW=true;}
+      try{ISADMIN=!!(await U.canEdit());}catch(e){}
+    }else CANW=false;
+    startSubs();
+    renderFeed();
+  }catch(e){renderFeed();}
+}
+
+/* ====================== 시작 ====================== */
+const EXAMPLES=[
+ '3교시 수업을 하는데 한 학생이 "쌤 머리에 분필 가루 묻었어요" 하는 거예요. 거울을 봤더니 아침부터 계속 그러고 다녔더라고요. 교무실 쌤들은 다 알면서 아무도 말 안 해줬어요.',
+ '시험 감독을 하는데 너무 배가 고파서 꼬르륵 소리가 조용한 교실에 크게 울렸어요. 얼굴이 빨개졌는데 한 학생이 몰래 초콜릿을 책상 위에 올려놓고 갔어요. 감동이었어요.',
+ '교장선생님이 수업 참관을 오신대서 밤새 준비했어요. 당일에 아이들이 평소와 달리 엄청 열심히 해서 칭찬을 받았는데, 끝나고 아이들이 "쌤 우리 잘했죠? 간식 사주세요" 하더라고요.'
+];
+(function init(){
+  $('#mHair').innerHTML=Object.entries(HAIRS).filter(([k])=>k!=='bald').map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+  $('#mOut').innerHTML=Object.entries(MOUT).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+  MS=loadMainSettings();mFormSync();
+  ['#mName','#mHair','#mOut','#mGlass','#mBangs','#mPart'].forEach(q=>$(q).addEventListener('input',buildMain));
+  ['#mOC','#mHC','#mSC'].forEach(q=>$(q).addEventListener('click',e=>{const b=e.target.closest('.sw');if(!b)return;MS[b.dataset.k]=b.dataset.v;buildMain();}));
+  $('#mAsk').onclick=async()=>{
+    const d=$('#mDesc').value.trim();
+    if(d.length<2){$('#mMsg').textContent='어떤 모습인지 적어 주세요.';return;}
+    $('#mAsk').disabled=true;$('#mMsg').textContent='그리는 중…';
+    try{
+      const raw=await askClaude(`다음 설명을 보고 웹툰 주인공(40세 여자 교사)의 외형을 JSON 객체 하나로만 출력해라. 설명, 마크다운, 코드블록 금지.
+형식: {"hair":"${Object.keys(HAIRS).filter(k=>k!=='bald').join('|')}","hairColor":"#rrggbb","skin":"#rrggbb (밝음 #fde3d3, 보통 #f5d4b8, 갈색 #e8b998, 짙음 #c68c66 중 하나)","outfit":"${Object.keys(MOUT).join('|')}","outfitColor":"#rrggbb","glasses":true|false,"bangs":true|false(앞머리 있으면 true),"part":"none|center|side(가르마를 타면 가운데/옆, 가르마를 타면 앞머리는 없는 것으로)"}
+설명에 없는 부분은 지금 값을 유지하는 쪽으로 정한다. 지금 값: ${JSON.stringify({hair:MS.hair,hairColor:MS.hairColor,skin:MS.skin,outfit:MS.outfit,outfitColor:MS.color,glasses:MS.glasses,bangs:MS.bangs,part:MS.part})}
+머리 모양이 올림머리/묶음머리/단발/짧은 머리/웨이브 긴 머리/긴 생머리 중 가장 가까운 것을 고른다.
+설명: ${d}`);
+      if(HAIRS[raw.hair]&&raw.hair!=='bald')MS.hair=raw.hair;
+      MS.hairColor=okCol(raw.hairColor,MS.hairColor);MS.skin=okCol(raw.skin,MS.skin);
+      if(MOUT[raw.outfit])MS.outfit=raw.outfit;
+      MS.color=okCol(raw.outfitColor,MS.color);MS.glasses=!!raw.glasses;if(typeof raw.bangs==='boolean')MS.bangs=raw.bangs;if(['none','center','side'].includes(raw.part))MS.part=raw.part;
+      mFormSync();buildMain();$('#mMsg').textContent='그렸어요! 아래에서 더 고칠 수도 있어요.';
+    }catch(e){$('#mMsg').textContent=errMsg(e);}
+    $('#mAsk').disabled=false;
+  };
+  buildMain();
+  $('#ex').innerHTML='<span class="note" style="align-self:center">예시:</span>'+EXAMPLES.map((t,i)=>`<span class="chip" data-i="${i}" style="cursor:pointer">${['분필 가루 사건','꼬르륵 시험감독','교장선생님 참관'][i]}</span>`).join('');
+  $('#ex').addEventListener('click',e=>{const i=e.target.dataset.i;if(i!=null)$('#story').value=EXAMPLES[+i];});
+  try{$('#story').value=localStorage.getItem('toon.story')||'';}catch(e){}
+  $('#go').onclick=make;$('#bFix').onclick=fixIt;
+  try{$('#author').value=localStorage.getItem('toon.author')||'';}catch(e){}
+  $('#author').addEventListener('input',e=>{try{localStorage.setItem('toon.author',e.target.value)}catch(er){}});
+  renderLib();renderChars();initShared();
+})();
+</script>
+</body>
+</html>
