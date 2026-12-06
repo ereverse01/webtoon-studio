@@ -77,6 +77,7 @@ details>summary::after{content:' ▾';color:var(--mut)}
 #lockWrap h2{margin:6px 0 4px;font-size:22px}
 #lockWrap input{text-align:center;font-size:22px;letter-spacing:4px;margin:12px 0 6px}
 #lockMsg{color:#a3261a;font-size:14px;min-height:22px;margin-bottom:4px}
+#pmodal{z-index:40}
 #pmodal textarea{font-size:13px}
 .tabs{display:flex;gap:8px;margin:0 0 14px}
 .tabs button{flex:1;padding:12px 8px;font-size:16px;background:#f1e7da}
@@ -745,6 +746,7 @@ function askByPaste(prompt){
   return new Promise((resolve,reject)=>{
     $('#pPrompt').value=prompt;$('#pAns').value='';$('#pMsg').textContent='';
     $('#pmodal').classList.add('open');pasteCtl={resolve,reject};
+    ['#cMsg','#mMsg'].forEach(q=>{if($(q).textContent==='그리는 중…')$(q).textContent='👆 AI 답 붙여넣기 창이 떴어요. 안내대로 해 주세요.';});
   });
 }
 $('#pCopy').onclick=async()=>{
@@ -760,7 +762,7 @@ $('#pOk').onclick=()=>{
     $('#pmodal').classList.remove('open');const c=pasteCtl;pasteCtl=null;if(c)c.resolve(obj);
   }catch(e){$('#pMsg').style.color='#a3261a';$('#pMsg').textContent='AI의 답에서 { } 글을 못 찾았어요. 답 전체를 다시 복사해서 붙여넣어 주세요.';}
 };
-$('#pCancel').onclick=()=>{$('#pmodal').classList.remove('open');const c=pasteCtl;pasteCtl=null;if(c)c.reject({code:'cancel'});};
+$('#pCancel').onclick=()=>{['#cMsg','#mMsg'].forEach(q=>{if($(q).textContent.indexOf('붙여넣기 창')>=0)$(q).textContent='';});$('#pmodal').classList.remove('open');const c=pasteCtl;pasteCtl=null;if(c)c.reject({code:'cancel'});};
 function showStatus(msg,err,spin){
   const s=$('#status');s.style.display=msg?'block':'none';s.className='status'+(err?' err':'');
   s.innerHTML=(spin?'<span class="spin"></span>':'')+esc(msg||'');
